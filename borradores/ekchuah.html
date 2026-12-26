@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="es">
+<head>
+<script src="../lib/msxr.js?v=52.79"></script>
+<meta charset="utf-8"><script>/* MSGAME · silencio (v18.90; v18.93: sin promesas falsas; en línea desde la v18.92: ningún archivo bloquea el primer pintado) · GPL-3.0 · mediaservi.com
+   Cuando la página deja de verse (pestaña en segundo plano, pantalla o proyector en reposo, app de la tele cerrada),
+   se calla TODO al momento: se suspenden los contextos de audio y se pausan los <audio>/<video>, también los creados con new Audio().
+   Mientras sigue sin verse, nada puede volver a sonar (un temporizador que cambie de pista queda en espera).
+   Al volver a verse, suena otra vez solo lo que estaba sonando. Escrito en ES5 para cualquier navegador. */
+(function () {
+  if (window.__msSilencio) return; window.__msSilencio = true;
+  var ctxs = [], medios = [], parados = [], ctxParados = [], espera = [];
+  var oculto = function () { return document.visibilityState === 'hidden' || document.hidden === true; };
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) {
+    var W = function (a) { var c = arguments.length ? new AC(a) : new AC(); ctxs.push(c); return c; };
+    W.prototype = AC.prototype; try { Object.setPrototypeOf(W, AC); } catch (e) {}
+    window.AudioContext = W; if (window.webkitAudioContext) window.webkitAudioContext = W;
+    var res = AC.prototype.resume;
+    if (res) AC.prototype.resume = function () { var c = this; if (oculto()) { if (ctxParados.indexOf(c) < 0) ctxParados.push(c); return new Promise(function (ok, ko) { espera.push(function () { res.call(c).then(ok, ko); }); }); } return res.apply(c, arguments); };   /* v18.93 · oculta, la promesa espera a que la página se vea (nunca se resuelve en falso: un «reanuda hasta que suene» se quedaba dando vueltas sin fin) */
+  }
+  var HM = window.HTMLMediaElement && HTMLMediaElement.prototype, play = HM && HM.play;
+  if (play) HM.play = function () {
+    if (medios.indexOf(this) < 0) medios.push(this);
+    if (oculto()) { var el = this; return new Promise(function (ok, ko) { espera.push(function () { try { var p = play.call(el); if (p && p.then) p.then(ok, ko); else ok(); } catch (e) { ko(e); } }); }); }
+    return play.apply(this, arguments);
+  };
+  function calla() {
+    for (var i = 0; i < ctxs.length; i++) { var c = ctxs[i]; try { if (c.state === 'running') { if (ctxParados.indexOf(c) < 0) ctxParados.push(c); c.suspend(); } } catch (e) {} }
+    var todos = medios.slice(), dom = document.querySelectorAll ? document.querySelectorAll('audio,video') : [];
+    for (var j = 0; j < dom.length; j++) if (todos.indexOf(dom[j]) < 0) todos.push(dom[j]);
+    for (var k = 0; k < todos.length; k++) { var m = todos[k]; try { if (!m.paused) { if (parados.indexOf(m) < 0) parados.push(m); m.pause(); } } catch (e) {} }
+  }
+  function vuelve() {
+    if (oculto()) return;
+    var c = ctxParados; ctxParados = [];
+    for (var i = 0; i < c.length; i++) { try { if (c[i].state === 'suspended' && res) res.call(c[i]).catch(function () {}); } catch (e) {} }
+    var w = espera; espera = []; for (var j = 0; j < w.length; j++) { try { w[j](); } catch (e) {} }
+    var p = parados; parados = [];
+    for (var k = 0; k < p.length; k++) { try { var r = play.call(p[k]); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+  }
+  document.addEventListener('visibilitychange', function () { if (oculto()) calla(); else vuelve(); }, true);
+  window.addEventListener('pagehide', calla, true);
+  document.addEventListener('freeze', calla, true);
+  window.addEventListener('pageshow', vuelve, true);
+  window.MSSILENCIO = { calla: calla, vuelve: vuelve };
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<title>El Misterio de Ek Chuah · MSGAME</title>
+<!-- EL MISTERIO DE EK CHUAH · aventura de vídeo interactivo (FMV) para MSGAME · mediaservi.com · guion y material (22-11-2026) -->
+<style>
+  @font-face{font-family:"Barlow Semi Condensed";font-weight:600;src:url(../fuentes/barlow-semi-condensed-600.woff2) format("woff2");font-display:swap}
+  @font-face{font-family:"Barlow Semi Condensed";font-weight:700 900;src:url(../fuentes/barlow-semi-condensed-700.woff2) format("woff2");font-display:swap}
+  html,body{margin:0;height:100%;background:#050403;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:"Barlow Semi Condensed","Segoe UI",Arial,sans-serif;color:#fff}
+  #st{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:16/9;width:min(100vw,177.78vh);background:#000;overflow:hidden;--u:calc(min(100vw,177.78vh)/100);cursor:crosshair}
+  #st video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+  #st video.on{opacity:1}
+  #bg{position:absolute;inset:0;background:#000 center/cover no-repeat;opacity:0;transition:opacity .4s}
+  #bgv{opacity:0}   /* v39 · el video de la puerta comparte el estilo de #st video; .on lo muestra */
+  #bgv.on{opacity:1}
+  #bg.on{opacity:1}
+  #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .pan{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.6)}
+  .pan.on{display:flex}
+  button{font:800 max(16px,calc(var(--u)*2.1))/1.1 "Barlow Semi Condensed","Segoe UI",Arial,sans-serif;color:#2a1600;background:linear-gradient(#ffe48a,#f2b31f 55%,#c47c08);border:calc(var(--u)*.25) solid #6a3d00;border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*1) calc(var(--u)*2.6);cursor:pointer;box-shadow:0 calc(var(--u)*.4) 0 #4a2a00,0 0 calc(var(--u)*2) rgba(255,200,60,.45);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  button:active{transform:translateY(calc(var(--u)*.3));box-shadow:0 calc(var(--u)*.1) 0 #4a2a00}
+  button:focus-visible{outline:calc(var(--u)*.35) solid #56f700;outline-offset:calc(var(--u)*.3)}
+  button.peq{font-size:max(14px,calc(var(--u)*1.3));padding:calc(var(--u)*.55) calc(var(--u)*1.3)}
+  button.sel{background:linear-gradient(#b9ffcf,#3fd07a 55%,#13804a);border-color:#0a4a2a;color:#032212}
+  #ini img.tit{width:58%;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*1.4) rgba(0,0,0,.8));margin-top:calc(var(--u)*-3)}
+  .fila{display:flex;gap:calc(var(--u)*1);align-items:center}
+  .esq{position:absolute;top:calc(var(--u)*1.4);right:calc(var(--u)*1.4);display:flex;gap:calc(var(--u)*.8)}
+  #saltar{position:absolute;right:calc(var(--u)*1.6);bottom:calc(var(--u)*1.6);display:none;opacity:.8}
+  #saltar.on{display:block}
+  #ini{justify-content:flex-start;padding-top:calc(var(--u)*2.2)}
+  #ini h2{background:rgba(10,8,4,.55);padding:calc(var(--u)*.5) calc(var(--u)*1.6);border-radius:calc(var(--u)*1);text-shadow:0 2px 0 #000,0 0 calc(var(--u)*1.2) rgba(0,0,0,.95),0 0 calc(var(--u)*2.4) rgba(0,0,0,.8)}   /* v27.8 · se lee sobre la piedra */
+  #ini .cards{position:absolute;left:calc(var(--u)*3);right:calc(var(--u)*3);top:calc(var(--u)*9.5);display:flex;justify-content:space-between;align-items:stretch;pointer-events:none}   /* v17.6 · dos tarjetas iguales y simétricas a los lados; la puerta del templo queda a la vista en el centro */
+  #ini .card{pointer-events:auto;width:calc(var(--u)*27);box-sizing:border-box;padding:calc(var(--u)*1) calc(var(--u)*1.2) calc(var(--u)*1.2)}
+  #ini .card img{height:calc(var(--u)*25)}
+  #ini .card b{font-size:max(17px,calc(var(--u)*3))}
+  #ini .card span{font-size:max(13px,calc(var(--u)*1.45));line-height:1.2;text-align:center;min-height:2.4em;white-space:normal;max-width:100%}
+  #ini .card b{white-space:normal}
+  /* v45 · la elección de guía se toca SOBRE la escena del vídeo aprobado (los dos guías ante la puerta, fotograma del clip 0a): zonas transparentes sobre cada personaje, sin tarjetas con retrato */
+  #guias{justify-content:flex-start;padding-top:calc(var(--u)*2.2)}
+  #guias h2{background:rgba(10,8,4,.55);padding:calc(var(--u)*.5) calc(var(--u)*1.6);border-radius:calc(var(--u)*1);text-shadow:0 2px 0 #000,0 0 calc(var(--u)*1.2) rgba(0,0,0,.95),0 0 calc(var(--u)*2.4) rgba(0,0,0,.8)}
+  #guias .cards{position:absolute;inset:0}
+  #guias .card{position:absolute;top:20%;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(var(--u)*.4);background:linear-gradient(transparent 58%,rgba(5,10,4,.62));border:0;border-radius:0;box-shadow:none;padding:0 calc(var(--u)*.6) calc(var(--u)*2.6);color:#ffe9a8;text-transform:none}
+  #guias .card[data-g="chico"]{left:22%;width:27%}
+  #guias .card[data-g="chica"]{left:48%;width:24%}
+  #guias .card:hover,#guias .card:focus-visible{background:radial-gradient(ellipse 62% 55% at 50% 62%,rgba(255,220,120,.22),transparent 70%),linear-gradient(transparent 58%,rgba(5,10,4,.62));outline:none}
+  #guias .card:active{transform:none;box-shadow:none}
+  #guias .card b{font-size:max(19px,calc(var(--u)*3.2));white-space:normal;text-shadow:0 2px 0 #000,0 0 calc(var(--u)*1.4) rgba(0,0,0,.95)}
+  #guias .card span{font-size:max(12px,calc(var(--u)*1.5));line-height:1.2;text-align:center;white-space:normal;text-shadow:0 1px 0 #000,0 0 calc(var(--u)*1) rgba(0,0,0,.95)}
+  .card{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6);background:linear-gradient(rgba(20,40,20,.72),rgba(10,20,8,.86));border:calc(var(--u)*.3) solid #c9a13a;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.2) calc(var(--u)*2.4) calc(var(--u)*1.4);box-shadow:0 0 calc(var(--u)*3) rgba(255,200,80,.35);text-transform:none;color:#ffe9a8}
+  .card img{height:calc(var(--u)*24);filter:drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*.8) rgba(0,0,0,.7))}
+  .card b{font-size:calc(var(--u)*2.2)}
+  h2{margin:0;font:800 max(20px,calc(var(--u)*3.2))/1 "Barlow Semi Condensed",sans-serif;color:#ffe08a;text-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) #000,0 0 calc(var(--u)*2) rgba(255,180,40,.6);text-align:center}
+  p.sub{margin:0;font-size:max(15px,calc(var(--u)*1.8));color:#fff4d2;text-shadow:0 2px 6px #000;text-align:center;max-width:70%}
+  #hud{position:absolute;left:calc(var(--u)*1.2);top:calc(var(--u)*1.1);display:none;align-items:center;gap:calc(var(--u)*1);background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,0));padding:calc(var(--u)*.5) calc(var(--u)*3) calc(var(--u)*.5) calc(var(--u)*.6);border-radius:calc(var(--u)*1)}
+  #hud.on{display:flex}
+  #hud .gui{width:calc(var(--u)*5.4);height:calc(var(--u)*5.4);border-radius:50%;background:#2a4a22 top/150% no-repeat;border:calc(var(--u)*.25) solid #c9a13a}
+  #hud .ant{display:flex;gap:calc(var(--u)*.4)}
+  #hud .ant img{height:calc(var(--u)*7);transition:filter .4s,opacity .4s}
+  #hud .ant img.off{filter:grayscale(1) brightness(.45);opacity:.6}
+  #pts{font:800 max(18px,calc(var(--u)*2.6))/1 "Barlow Semi Condensed","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#ffe08a;text-shadow:0 0 calc(var(--u)*1) rgba(255,190,40,.7)}
+  #aviso{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:rgba(20,12,0,.82);border:calc(var(--u)*.2) solid #c9a13a;border-radius:calc(var(--u)*1);padding:calc(var(--u)*.8) calc(var(--u)*2);font:700 max(15px,calc(var(--u)*2))/1.2 "Barlow Semi Condensed",sans-serif;color:#fff2c4;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:70%}
+  #aviso.on{opacity:1}
+  /* v18.40 · subtítulos de los vídeos: caja oscura con filete dorado maya, abajo y centrada; solo se ve mientras alguien habla */
+  #subs{--u:calc(min(100vw,177.78vh)/100);position:fixed;left:50%;bottom:calc((100vh - min(100vh,56.25vw))/2 + var(--u)*2.6);transform:translateX(-50%);width:max-content;max-width:calc(var(--u)*76);background:rgba(12,8,2,.8);border:calc(var(--u)*.2) solid #c9a13a;border-radius:calc(var(--u)*1);box-shadow:inset 0 0 0 calc(var(--u)*.12) rgba(74,52,10,.9),0 calc(var(--u)*.5) calc(var(--u)*2) rgba(0,0,0,.6);padding:calc(var(--u)*.6) calc(var(--u)*2) calc(var(--u)*.8);font:600 max(15px,calc(var(--u)*1.7))/1.26 "Barlow Semi Condensed","Segoe UI",Arial,sans-serif;color:#fff;text-align:center;text-wrap:balance;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}
+  #subs.on{opacity:1}
+  #subs b{display:block;font-size:.7em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f0c75a;margin-bottom:.12em}
+  /* con el móvil de pie sobra pantalla bajo el vídeo: el subtítulo va ahí y no tapa la imagen */
+  @media (max-aspect-ratio:1/1){#subs{bottom:auto;top:calc(50vh + 28.125vw + 10px);max-width:94vw;font-size:max(16px,4.1vw)}}
+  /* rótulos de los arcos mientras se elige camino */
+  .rot{position:absolute;transform:translate(-50%,-100%);background:rgba(20,12,0,.82);border:calc(var(--u)*.18) solid #c9a13a;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.4) calc(var(--u)*1.2);font:700 max(12px,calc(var(--u)*1.7))/1.15 "Barlow Semi Condensed","Segoe UI",Arial,sans-serif;color:#ffe9a8;white-space:nowrap;pointer-events:none;z-index:3}
+  #reint .gui,#fin .gui{height:calc(var(--u)*26)}
+  #reint,#fin{background:radial-gradient(circle at 50% 45%,rgba(40,30,0,.55),rgba(0,0,0,.85))}
+  #fin .res{display:flex;gap:calc(var(--u)*4);align-items:center}
+  #fin dl{margin:0;display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*.6) calc(var(--u)*2);font-size:max(15px,calc(var(--u)*2.2))}
+  #fin dt{color:#e9d9a8}
+  #fin dd{margin:0;font:800 max(16px,calc(var(--u)*2.4))/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#ffe08a;text-align:right}
+  #fin .tit2{font-size:max(16px,calc(var(--u)*2.6));color:#9dffbf;font-weight:800;text-shadow:0 0 calc(var(--u)*1.4) rgba(80,255,160,.6)}
+  .cal{position:absolute;border:2px dashed #ff3bd4;background:rgba(255,59,212,.12);color:#fff;font:700 12px monospace;pointer-events:none;display:none}
+  body.cal .cal{display:block}
+  /* v31.2 · instrucción fija de la prueba, con pictograma del cetro y la diana */
+  #ins{position:absolute;left:50%;top:calc(var(--u)*8.4);transform:translateX(-50%);display:none;align-items:center;gap:calc(var(--u)*1);max-width:62%;background:rgba(14,9,0,.86);border:calc(var(--u)*.2) solid #c9a13a;border-radius:calc(var(--u)*1);padding:calc(var(--u)*.45) calc(var(--u)*1.6) calc(var(--u)*.45) calc(var(--u)*.6);font:700 max(15px,calc(var(--u)*1.9))/1.15 "Barlow Semi Condensed","Segoe UI",Arial,sans-serif;color:#fff2c4;text-shadow:0 1px 2px #000;pointer-events:none;z-index:3}
+  #ins.on{display:flex}
+  #ins canvas{width:max(34px,calc(var(--u)*4.4));height:max(34px,calc(var(--u)*4.4));flex:none}
+  #aviso{top:19%}
+  /* v31.2 · pausa y silencio a la vista mientras se juega */
+  #ctl{position:absolute;top:calc(var(--u)*1.2);right:calc(var(--u)*1.4);display:none;gap:calc(var(--u)*.7);z-index:5}
+  body.pausado #ctl{position:fixed;z-index:10000}
+  #ctl.on{display:flex}
+  #ctl button{width:max(40px,calc(var(--u)*4.6));height:max(40px,calc(var(--u)*4.6));padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  #ctl svg{width:58%;height:58%}
+  #ctl button.off{background:linear-gradient(#6b5a3a,#3a2e18);color:#ffb0a0;border-color:#2a1c08}
+  .finRec{margin:calc(var(--u)*.6) 0 0;font:700 max(14px,calc(var(--u)*1.6))/1.2 "Barlow Semi Condensed",sans-serif;color:#f3e7c4;text-align:center}.finRec.nuevo{color:#ffd23f}
+  #nivel{font:800 max(12px,calc(var(--u)*1.25))/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.1em;padding:calc(var(--u)*.35) calc(var(--u)*.8);border-radius:calc(var(--u)*.6);border:calc(var(--u)*.15) solid currentColor}
+  #nombre{font:700 max(13px,calc(var(--u)*1.5))/1 "Barlow Semi Condensed",sans-serif;color:#fff2c4;max-width:calc(var(--u)*14);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* v31.2 · relevo de turno: se ve en la portada de cada jugador */
+  #relevo{display:none;flex-direction:column;align-items:center;gap:calc(var(--u)*.3);background:rgba(14,9,0,.82);border:calc(var(--u)*.25) solid var(--c,#c9a13a);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.6) calc(var(--u)*2.4);box-shadow:0 0 calc(var(--u)*2.4) var(--c,#c9a13a)}
+  #relevo.on{display:flex}
+  #relevo small{font:700 max(13px,calc(var(--u)*1.4))/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.14em;color:#e9d9a8;text-transform:uppercase}
+  #relevo b{font:800 max(22px,calc(var(--u)*3.4))/1 "Barlow Semi Condensed",sans-serif;color:var(--c,#ffe08a);text-shadow:0 2px 0 #000}
+  #reCoste{display:block;margin-top:.4em;color:#ffb38a;font-weight:700}
+  /* v31.2 · con el móvil de pie, aviso para girarlo (se puede seguir en vertical) */
+  #gira{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(5,4,3,.94);color:#ffe9a8;text-align:center;padding:24px;box-sizing:border-box;font:700 20px/1.25 "Barlow Semi Condensed","Segoe UI",Arial,sans-serif}
+  #gira svg{width:120px;height:120px}
+  #gira button{font-size:16px}
+  @media (max-aspect-ratio:1/1) and (max-width:900px){body:not(.vertical) #gira{display:flex}}
+  body.pausado::after{content:"❚❚";position:fixed;left:0;top:0;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);color:#ffe08a;font-size:14vmin;font-weight:800;z-index:9999;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="st">
+  <div id="bg"></div>
+  <video id="bgv" muted playsinline preload="auto"></video>
+  <canvas id="fx"></canvas>
+  <div id="hud"><div class="gui" id="hudGui"></div><div class="ant" id="ant"></div><div id="pts">0</div><span id="nombre"></span><span id="nivel"></span></div>
+  <div id="aviso"></div>
+  <div id="ins" role="status" aria-live="polite"><canvas id="insPic" width="96" height="96"></canvas><span id="insT"></span></div>
+  <div id="ctl"><button type="button" class="peq" id="bPausa" aria-label="Pausa"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1" fill="currentColor"/></svg></button><button type="button" class="peq" id="bMudo" aria-label="Silencio"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path id="mOn" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mOff" d="M15 9l6 6M21 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:none"/></svg></button></div>
+  <div id="subs" role="status" aria-live="polite"><b id="subsQ"></b><span id="subsT"></span></div>
+  <button type="button" id="saltar" class="peq" data-t="saltar">Saltar ▸</button>
+  <div class="pan on" id="ini">
+    <div class="esq"><button type="button" class="peq" data-lang="es">ES</button><button type="button" class="peq" data-lang="en">EN</button><button type="button" class="peq" data-lang="ca">CA</button><button type="button" class="peq" id="full" aria-label="Pantalla completa">⛶</button></div>
+    <img class="tit" src="../juegos/ekchuah/titulo.webp" alt="El Misterio de Ek Chuah">
+    <div id="relevo"><small data-t="turnoDe">Turno de</small><b id="relevoN"></b></div>
+    <button type="button" id="empezar" data-t="empezar">COMENZAR EXPEDICIÓN</button>
+  </div>
+  <div class="pan" id="guias">
+    <h2 data-t="elige">Elige a tu guía explorador</h2>
+    <div class="cards">
+      <button type="button" class="card" data-g="chico" aria-label="Eduardo"><b data-t="chico">Eduardo</b><span data-t="chicoD">El explorador del amuleto de diente de tiburón</span></button>
+      <button type="button" class="card" data-g="chica" aria-label="Naomi"><b data-t="chica">Naomi</b><span data-t="chicaD">La exploradora de la guacamaya roja</span></button>
+    </div>
+  </div>
+  <div class="pan" id="reint">
+    <img class="gui" id="reGui" alt="">
+    <h2 data-t="norinda">¡No te rindas, explorador!</h2>
+    <p class="sub"><b id="reNom"></b><span data-t="norindaD">La luz de Ek Chuah recarga tus antorchas para intentarlo de nuevo.</span><span id="reCoste"></span></p>
+    <button type="button" id="recarga" data-t="recarga">REINTENTAR PRUEBA</button>
+  </div>
+  <div class="pan" id="fin">
+    <h2 data-t="victoria">¡EXPEDICIÓN COMPLETADA!</h2>
+    <div class="res"><img class="gui" id="finGui" alt=""><dl><dt data-t="puntos">PUNTOS</dt><dd id="finPts">0</dd><dt data-t="antorchas">ANTORCHAS</dt><dd id="finAnt">3</dd><dt data-t="ruta">Ruta</dt><dd id="finRuta">—</dd></dl></div>
+    <div class="tit2" id="finTit"></div>
+    <div class="fila"><button type="button" id="otra" data-t="otra">JUGAR DE NUEVO (PROBAR OTRA RUTA)</button><button type="button" class="peq" id="terminar" data-t="terminar">Terminar</button></div>
+  </div>
+</div>
+<div id="gira" role="dialog"><svg viewBox="0 0 120 120"><g fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="18" width="40" height="70" rx="7"/><path d="M28 98a40 40 0 0 0 64 0" /><path d="M86 92l6 6 2-9"/></g><circle cx="60" cy="80" r="3" fill="#ffd23f"/></svg><span data-t="gira">Gira el móvil para jugar a pantalla completa</span><button type="button" class="peq" id="giraSigue" data-t="giraSigue">Seguir en vertical</button></div>
+<script src="../lib/idioma.js?v=35.4"></script>
+<script src="../lib/creditos.js?v=41.6"></script>
+<script>
+'use strict';
+/* ---------- textos (español, inglés y catalán) ---------- */
+const TX = {
+  es: { saltar: 'Saltar ▸', saltarIntro: 'Saltar intro ▸', empezar: 'COMENZAR EXPEDICIÓN', elige: 'Elige a tu guía explorador', chico: 'Eduardo', chicoD: 'El explorador del amuleto de diente de tiburón', chica: 'Naomi', chicaD: 'La exploradora de la guacamaya roja',
+    norinda: '¡No te rindas, explorador!', norindaD: 'La luz de Ek Chuah recarga tus antorchas para intentarlo de nuevo.', recarga: 'REINTENTAR PRUEBA', victoria: '¡AVENTURA COMPLETADA!', turnoDe: 'Turno de', facil: 'FÁCIL', normal: 'NORMAL', dificil: 'DIFÍCIL', coste: 'Reintentar cuesta {n} puntos.', gira: 'Gira el móvil para jugar a pantalla completa', giraSigue: 'Seguir en vertical', pausaB: 'Pausa', mudoB: 'Silencio', puntos: 'PUNTOS', antorchas: 'ANTORCHAS', ruta: 'Ruta',
+    otra: 'JUGAR DE NUEVO (PROBAR OTRA RUTA)', terminar: 'Terminar', rutaSol: 'Cacao dorado', rutaJade: 'Camino de jade', arcoIzq: 'Arco del Cacao Dorado', arcoDer: 'Camino de Jade',
+    apunta: '¡Apunta con el cetro y dispara!', arcos: '¡Apunta y dispara con el cetro al arco que elijas!', vasijas: '¡Ilumina la vasija central con el emblema solar!', medallon: '¡Apunta al medallón de jade en el pecho del jaguar!', jade2: 'Ahora el gran medallón despierta. Fíjate en el orden en que brillan la pared izquierda, el medallón y la pared derecha, y repítelo tocando cada zona.', cristal: '¡Dispara el rayo del cetro al cristal solar del altar!',
+    noAgua: '¡Esa es la vasija del agua! Busca el emblema solar en el centro.', noLuna: '¡Esa es la vasija lunar! Busca el emblema solar en el centro.', noVasija: '¡Busca el emblema solar en la vasija del centro!', noMedallon: '¡Casi! Apunta justo al medallón verde brillante en su pecho.', noCristal: '¡Apunta al cristal brillante en el centro del altar dorado!', tiempo: '¡Se acabó el tiempo!', porIzq: '¡El tiempo se agota! Entramos por el pasadizo del Cacao Dorado.',
+    rangoSol: 'Rango: Gran Guardián del Cacao de Copán', rangoJade: 'Rango: Maestro Astrónomo de la Serpiente Emplumada', record: 'Récord de esta ruta: {p} puntos · {t}', nuevoRec: '¡NUEVO RÉCORD DE LA RUTA! {p} puntos · {t}',
+    mercado: '¡Equilibra la balanza: vaina = 1, vasija = 3, jade = 5… hasta la medida justa de 8! Si te pasas, pagas de más.', noMercado: '¡Te has pasado de la medida justa! El mercader se ríe y te cobra 50 puntos; la balanza vuelve a cero.',
+    cacaotal: '¡Busca la vaina dorada madura, la que brilla en el árbol, y dispara!', noCacaotal: '¡Esa vaina no está madura! Busca la dorada.', noCacaotalFin: '¡Busca la vaina dorada, la única madura para la ofrenda!',
+    fermentacion: '¡Memoriza el orden en que se iluminan las cajas y repítelo con el cetro!', noFermentacion: '¡Ese no es el orden! El vapor tapa las pistas: mira la secuencia otra vez.', noFermentacionFin: '¡Se acabó el tiempo! La secuencia de las cajas era la clave.',
+    tueste: '¡Aviva el horno del glifo al compás del tambor: tres golpes a ritmo! Fuera de ritmo, el humo crece.', noTueste: '¡Ese horno no es! Busca el que lleva el glifo de Ek Chuah encendido.', noTuesteFin: '¡Se acabó el tiempo! Había que avivar el horno del glifo a ritmo, tres veces.',
+    molienda: '¡Ilumina el canal del sol solo cuando la señal diga COMPUERTA ABIERTA! Con la compuerta cerrada, la pasta se derrama.', noMolienda: '¡Por ahí se pierde la pasta! Busca el canal del sol.', noPuerta: '¡La compuerta está cerrada! Espera a que la señal diga COMPUERTA ABIERTA.', noMoliendaFin: '¡Se acabó el tiempo! El canal del sol, con su compuerta abierta, era el paso.',
+    tributo: '¡Las antorchas del altar muestran su secuencia una vez por ronda y crece: memorízala y repítela!', noOrden: '¡Esa no toca en la secuencia! Las antorchas te la muestran otra vez.', noOrdenJade: 'Ese no era el orden. Vuelve a mirar los destellos y repítelo.', noTributo: '¡Se acabó el tiempo! La secuencia de las antorchas era la clave.',
+    cenote: '¡Ilumina la estrella de jade reflejada en el agua, no las del cielo!', noCenote: '¡Esa es una estrella del cielo! Busca su reflejo verde en el agua.', noCenoteFin: '¡La estrella buena es la de jade, reflejada en el cenote!',
+    observatorio: '¡Dispara a Venus, que brilla en la ventana central de jade!', noObservatorio: '¡Apunta a Venus, la estrella que brilla en la ventana central de jade!',
+    calendario: '¡Dispara a la rueda cuando la señal muestre el glifo del sol de Ek Chuah!', noCalendario: '¡Ese no era el glifo! La rueda va más deprisa: espera al glifo del sol en la señal.',
+    eclipse: '¡Ilumina solo la corona verdadera antes de que acabe la totalidad!', noEclipseMal: '¡Ese es un sol falso de obsidiana! Busca la corona que late de verdad.', noEclipse: '¡Se acabó la totalidad! Había que iluminar la corona verdadera.',
+    puente: '¡Dispara al ojo de jade de la serpiente!', noPuente: '¡Apunta al ojo de jade de la serpiente!',
+    cupula: '¡Repite el orden de la ruta —cenote, Venus, calendario, eclipse, de izquierda a derecha— y luego despierta el disco de jade!', noCupulaMal: '¡Esa constelación no toca en el orden de la ruta! Empiezas la secuencia de nuevo.', noCupula: '¡Se acabó el tiempo! El orden de la ruta despertaba el disco de jade.' },
+  en: { saltar: 'Skip ▸', saltarIntro: 'Skip intro ▸', empezar: 'START EXPEDITION', elige: 'Choose your explorer guide', chico: 'Eduardo', chicoD: 'The explorer with the shark-tooth amulet', chica: 'Naomi', chicaD: 'The explorer with the red macaw',
+    norinda: "Don't give up, explorer!", norindaD: "Ek Chuah's light recharges your torches so you can try again.", recarga: 'RETRY TRIAL', victoria: 'ADVENTURE COMPLETED!', turnoDe: 'Turn of', facil: 'EASY', normal: 'NORMAL', dificil: 'HARD', coste: 'Retrying costs {n} points.', gira: 'Turn your phone to play full screen', giraSigue: 'Keep it upright', pausaB: 'Pause', mudoB: 'Mute', puntos: 'SCORE', antorchas: 'TORCHES', ruta: 'Path',
+    otra: 'PLAY AGAIN (TRY THE OTHER PATH)', terminar: 'Finish', rutaSol: 'Golden cacao', rutaJade: 'Jade path', arcoIzq: 'Golden Cacao Arch', arcoDer: 'Jade Path',
+    apunta: 'Aim the scepter and shoot!', arcos: 'Aim and shoot the scepter at your chosen arch!', vasijas: 'Illuminate the center vessel with the solar emblem!', medallon: "Aim at the jade medallion on the jaguar's chest!", jade2: "Now the great medallion awakens. Watch the order in which the left wall, the medallion and the right wall light up, and repeat it by tapping each zone.", cristal: "Shoot the scepter's beam at the altar's solar crystal!",
+    noAgua: 'That is the water vessel! Look for the solar emblem in the center.', noLuna: 'That is the moon vessel! Look for the solar emblem in the center.', noVasija: 'Look for the solar emblem on the center vessel!', noMedallon: 'Almost! Aim right at the glowing green medallion on its chest.', noCristal: 'Aim at the glowing crystal in the center of the golden altar!', tiempo: "Time's up!", porIzq: 'Time is up! Entering through the Golden Cacao passage.',
+    rangoSol: "Rank: Grand Guardian of Copán's Cacao", rangoJade: 'Rank: Master Astronomer of the Feathered Serpent', record: 'Best on this route: {p} points · {t}', nuevoRec: 'NEW ROUTE RECORD! {p} points · {t}',
+    mercado: "Balance the scales: pod = 1, vessel = 3, jade = 5… up to the fair measure of 8! Overshoot and you overpay.", noMercado: "You overshot the fair measure! The merchant laughs and charges you 50 points; the scales go back to zero.", cacaotal: "Find the ripe golden pod, the one shining in the tree, and shoot!", noCacaotal: "That pod is not ripe! Look for the golden one.", noCacaotalFin: "Look for the golden pod, the only ripe one for the offering!", fermentacion: "Memorize the order in which the boxes light up and repeat it with the scepter!", noFermentacion: "That is not the order! The vapour hides the clues: watch the sequence again.", noFermentacionFin: "Time's up! The sequence of the boxes was the key.", tueste: "Fan the glyph oven to the beat of the drum: three hits in rhythm! Off the beat, the smoke grows.", noTueste: "That is not the oven! Look for the one bearing Ek Chuah's lit glyph.", noTuesteFin: "Time's up! The glyph oven had to be fanned in rhythm, three times.", molienda: "Light the sun channel only when the sign says GATE OPEN! With the gate shut, the paste spills.", noMolienda: "The paste is lost that way! Look for the sun channel.", noPuerta: "The gate is shut! Wait until the sign says GATE OPEN.", noMoliendaFin: "Time's up! The sun channel, with its gate open, was the way.", tributo: "The altar torches show their sequence once per round and it grows: memorize it and repeat it!", noOrden: "That one is not next in the sequence! The torches will show it again.", noOrdenJade: "That was not the order. Watch the flashes again and repeat it.", noTributo: "Time's up! The torches' sequence was the key.", cenote: "Light the jade star reflected in the water, not the ones in the sky!", noCenote: "That is a star of the sky! Look for its green reflection in the water.", noCenoteFin: "The right star is the jade one, reflected in the cenote!", observatorio: "Shoot Venus, shining in the central jade window!", noObservatorio: "Aim at Venus, the star shining in the central jade window!", calendario: "Shoot the wheel when the sign shows Ek Chuah's sun glyph!", noCalendario: "That was not the glyph! The wheel spins faster: wait for the sun glyph on the sign.", eclipse: "Light only the true crown before totality ends!", noEclipseMal: "That is a false sun of obsidian! Look for the crown that truly beats.", noEclipse: "Totality is over! You had to light the true crown.", puente: "Shoot the jade eye of the serpent!", noPuente: "Aim at the jade eye of the serpent!", cupula: "Repeat the route order —cenote, Venus, calendar, eclipse, from left to right— then awaken the jade disc!", noCupulaMal: "That constellation is not next in the route order! You start the sequence over.", noCupula: "Time's up! The route order awakened the jade disc." },
+  ca: { saltar: 'Salta ▸', saltarIntro: 'Salta la intro ▸', empezar: "COMENÇA L'EXPEDICIÓ", elige: 'Tria el teu guia explorador', chico: 'Eduardo', chicoD: "L'explorador de l'amulet de dent de tauró", chica: 'Naomi', chicaD: "L'exploradora del guacamai vermell",
+    norinda: 'No et rendeixis, explorador!', norindaD: "La llum d'Ek Chuah recarrega les teves torxes per tornar-ho a provar.", recarga: 'TORNA A PROVAR', victoria: 'AVENTURA COMPLETADA!', turnoDe: 'Torn de', facil: 'FÀCIL', normal: 'NORMAL', dificil: 'DIFÍCIL', coste: 'Tornar-ho a provar costa {n} punts.', gira: 'Gira el mòbil per jugar a pantalla completa', giraSigue: 'Segueix en vertical', pausaB: 'Pausa', mudoB: 'Silenci', puntos: 'PUNTS', antorchas: 'TORXES', ruta: 'Camí',
+    otra: "TORNA A JUGAR (PROVA L'ALTRA RUTA)", terminar: 'Acaba', rutaSol: 'Cacau daurat', rutaJade: 'Camí de jade', arcoIzq: 'Arc del Cacau Daurat', arcoDer: 'Camí de Jade',
+    apunta: 'Apunta amb el ceptre i dispara!', arcos: "Apunta i dispara amb el ceptre a l'arc que triïs!", vasijas: "Il·lumina la gerra central amb l'emblema solar!", medallon: 'Apunta al medalló de jade del pit del jaguar!', jade2: "Ara el gran medalló desperta. Fixa't en l'ordre en què brillen la paret esquerra, el medalló i la paret dreta, i repeteix-lo tocant cada zona.", cristal: "Dispara el raig del ceptre al cristall solar de l'altar!",
+    noAgua: "Aquesta és la gerra de l'aigua! Busca l'emblema solar al centre.", noLuna: "Aquesta és la gerra lunar! Busca l'emblema solar al centre.", noVasija: "Busca l'emblema solar a la gerra del centre!", noMedallon: 'Gairebé! Apunta just al medalló verd brillant del pit.', noCristal: "Apunta al cristall brillant del centre de l'altar daurat!", tiempo: "S'ha acabat el temps!", porIzq: "El temps s'acaba! Entrem pel passadís del Cacau Daurat.",
+    rangoSol: 'Rang: Gran Guardià del Cacau de Copán', rangoJade: 'Rang: Mestre Astrònom de la Serp Emplomada', record: 'Rècord d\'aquesta ruta: {p} punts · {t}', nuevoRec: 'NOU RÈCORD DE LA RUTA! {p} punts · {t}',
+    mercado: "Equilibra la balança: beina = 1, gerra = 3, jade = 5… fins a la mesura justa de 8! Si et passes, pagues de més.", noMercado: "T'has passat de la mesura justa! El mercader riu i et cobra 50 punts; la balança torna a zero.", cacaotal: "Busca la beina daurada madura, la que brilla a l'arbre, i dispara!", noCacaotal: "Aquesta beina no està madura! Busca la daurada.", noCacaotalFin: "Busca la beina daurada, l'única madura per a l'ofrena!", fermentacion: "Memoritza l'ordre en què s'il·luminen les caixes i repeteix-lo amb el ceptre!", noFermentacion: "Aquest no és l'ordre! El vapor tapa les pistes: mira la seqüència un altre cop.", noFermentacionFin: "S'ha acabat el temps! La seqüència de les caixes era la clau.", tueste: "Aviva el forn del glif al compàs del tambor: tres cops a ritme! Fora de ritme, el fum creix.", noTueste: "Aquest forn no és! Busca el que porta el glif d'Ek Chuah encès.", noTuesteFin: "S'ha acabat el temps! Calia avivar el forn del glif a ritme, tres vegades.", molienda: "Il·lumina el canal del sol només quan el rètol digui COMPORTA OBERTA! Amb la comporta tancada, la pasta es vessa.", noMolienda: "Per aquí es perd la pasta! Busca el canal del sol.", noPuerta: "La comporta està tancada! Espera que el rètol digui COMPORTA OBERTA.", noMoliendaFin: "S'ha acabat el temps! El canal del sol, amb la comporta oberta, era el pas.", tributo: "Les torxes de l'altar mostren la seva seqüència un cop per ronda i creix: memoritza-la i repeteix-la!", noOrden: "Aquesta no toca en la seqüència! Les torxes te la mostren un altre cop.", noOrdenJade: "Aquest no era l'ordre. Torna a mirar els centelleigs i repeteix-lo.", noTributo: "S'ha acabat el temps! La seqüència de les torxes era la clau.", cenote: "Il·lumina l'estrella de jade reflectida a l'aigua, no les del cel!", noCenote: "Aquesta és una estrella del cel! Busca el seu reflex verd a l'aigua.", noCenoteFin: "L'estrella bona és la de jade, reflectida al cenote!", observatorio: "Dispara a Venus, que brilla a la finestra central de jade!", noObservatorio: "Apunta a Venus, l'estrella que brilla a la finestra central de jade!", calendario: "Dispara a la roda quan el rètol mostri el glif del sol d'Ek Chuah!", noCalendario: "Aquest no era el glif! La roda va més de pressa: espera el glif del sol al rètol.", eclipse: "Il·lumina només la corona veritable abans que acabi la totalitat!", noEclipseMal: "Aquest és un sol fals d'obsidiana! Busca la corona que batega de veritat.", noEclipse: "S'ha acabat la totalitat! Calia il·luminar la corona veritable.", puente: "Dispara a l'ull de jade de la serp!", noPuente: "Apunta a l'ull de jade de la serp!", cupula: "Repeteix l'ordre de la ruta —cenot, Venus, calendari, eclipsi, d'esquerra a dreta— i després desperta el disc de jade!", noCupulaMal: "Aquesta constel·lació no toca en l'ordre de la ruta! Comences la seqüència de nou.", noCupula: "S'ha acabat el temps! L'ordre de la ruta despertava el disc de jade." } };
+/* ---------- v18.40 · subtítulos de los vídeos, por escena y sincronizados con su currentTime (a y b, en segundos); q = quién habla ---------- */
+const SUBS = {
+  chico: [{ a: .8, b: 7.2, q: 'Eduardo', es: '¡Mira! El templo de Ek Chuah se está abriendo. Toma el cetro solar, ¡vamos antes de que se cierre!', en: "Look! The temple of Ek Chuah is opening. Take the solar scepter, let's go before it closes!", ca: "Mira! El temple d'Ek Chuah s'està obrint. Agafa el ceptre solar, anem abans que es tanqui!" }],
+  chica: [{ a: .8, b: 7.2, q: 'Naomi', es: '¡Mira! El templo de Ek Chuah se está abriendo. Toma el cetro solar, ¡vamos antes de que se cierre!', en: "Look! The temple of Ek Chuah is opening. Take the solar scepter, let's go before it closes!", ca: "Mira! El temple d'Ek Chuah s'està obrint. Agafa el ceptre solar, anem abans que es tanqui!" }],
+  alux: [{ a: 1, b: 8.8, q: { es: 'Guardián Alux', en: 'Alux Guardian', ca: 'Guardià Alux' }, es: '¡Alto ahí, viajeros! Soy el guardián de Ek Chuah. Si quieren pasar, iluminen con su cetro el arco del fruto sagrado... ¿o prefieren el camino de jade?', en: 'Halt, travelers! I am the guardian of Ek Chuah. If you wish to pass, illuminate the arch of the sacred fruit with your scepter... or do you prefer the jade path?', ca: "Atureu-vos, viatgers! Soc el guardià d'Ek Chuah. Si voleu passar, il·lumineu amb el ceptre l'arc del fruit sagrat... o preferiu el camí de jade?" }],
+  cacao: [{ a: 2.2, b: 7.5, q: { es: 'Voz del Templo', en: 'Voice of the Temple', ca: 'Veu del Temple' }, es: 'Solo el emblema solar de Ek Chuah abrirá el paso al santuario.', en: 'Only the solar emblem of Ek Chuah will open the path to the sanctuary.', ca: "Només l'emblema solar d'Ek Chuah obrirà el pas al santuari." }],
+  jade: [{ a: 2.5, b: 7.8, q: { es: 'Voz del Guardián', en: 'Voice of the Guardian', ca: 'Veu del Guardià' }, es: '¡Ilumina el medallón de jade del guardián para demostrar que vienes en paz!', en: "Illuminate the guardian's jade medallion to prove you come in peace!", ca: 'Il·lumina el medalló de jade del guardià per demostrar que vens en pau!' }],
+  santuario: [{ a: 2, b: 8.5, q: 'Ek Chuah', es: '¡Habéis llegado al corazón del templo de Ek Chuah! Proyectad la luz del cetro sobre el cristal solar para completar la prueba.', en: "You have reached the heart of Ek Chuah's temple! Shine the light of the scepter onto the solar crystal to complete the trial.", ca: "Heu arribat al cor del temple d'Ek Chuah! Projecteu la llum del ceptre sobre el cristall solar per completar la prova." }],
+  finSol: [{ a: 2.2, b: 8.8, q: 'Ek Chuah', es: '¡La bendición de Ek Chuah os acompaña, nobles viajeros! El tesoro del conocimiento maya vuelve a brillar.', en: 'The blessing of Ek Chuah goes with you, noble travelers! The treasure of Mayan knowledge shines once again.', ca: "La benedicció d'Ek Chuah us acompanya, nobles viatgers! El tresor del coneixement maia torna a brillar." }],
+  finJade: [{ a: 2.2, b: 8.8, q: { es: 'Sabiduría Maya', en: 'Mayan Wisdom', ca: 'Saviesa Maia' }, es: '¡Habéis despertado la sabiduría celeste de los antiguos mayas! La armonía de Ek Chuah guiará siempre vuestro camino.', en: 'You have awakened the celestial wisdom of the ancient Mayans! The harmony of Ek Chuah will always guide your path.', ca: "Heu despertat la saviesa celeste dels antics maies! L'harmonia d'Ek Chuah guiarà sempre el vostre camí." }] };
+const EMB = /[?&]emb=1/.test(location.search), VQ = (location.search.match(/[?&]v=([\w.]+)/) || [])[1] || '2';
+/* v18.60 · NORMA de idiomas: textos y subtítulos en el idioma de la consola (cualquiera); los de origen, en español, inglés o catalán (MSIDIOMA) */
+const JI = MSIDIOMA.juego({ repinta: () => repintaIdioma(), cambia: () => { LG = JI.LG; repintaIdioma(); } }); let LG = JI.LG;
+const T = k => JI.U((TX[LG] || TX.es)[k] || TX.es[k] || k);
+const MECTX = { es: { balanza: 'BALANZA', tuTurno: 'TU TURNO · REPITE EL ORDEN', memoriza: 'MEMORIZA EL ORDEN…', fueraRitmo: '¡Fuera de ritmo! El humo crece…', aRitmo: '¡A ritmo! ', compAbierta: 'COMPUERTA ABIERTA', compCerrada: 'COMPUERTA CERRADA', discoOk: '¡EL DISCO DESPIERTA! TÓCALO', ordenRuta: 'ORDEN DE LA RUTA' },
+  en: { balanza: 'SCALES', tuTurno: 'YOUR TURN · REPEAT THE ORDER', memoriza: 'MEMORIZE THE ORDER…', fueraRitmo: 'Off the beat! The smoke grows…', aRitmo: 'In rhythm! ', compAbierta: 'GATE OPEN', compCerrada: 'GATE SHUT', discoOk: 'THE DISC AWAKENS! TOUCH IT', ordenRuta: 'ROUTE ORDER' },
+  ca: { balanza: 'BALANÇA', tuTurno: 'EL TEU TORN · REPETEIX L’ORDRE', memoriza: 'MEMORITZA L’ORDRE…', fueraRitmo: 'Fora de ritme! El fum creix…', aRitmo: 'A ritme! ', compAbierta: 'COMPORTA OBERTA', compCerrada: 'COMPORTA TANCADA', discoOk: 'EL DISC DESPERTA! TOCA’L', ordenRuta: 'ORDRE DE LA RUTA' } };
+const MT = k => (MECTX[LG] || MECTX.es)[k] || MECTX.es[k] || k;
+function repintaIdioma() { subLg = ''; rotK = ''; try { vozK = ''; nivel(); } catch (e) {} document.documentElement.lang = JI.UL; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); }); document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('sel', b.dataset.lang === JI.UL)); }
+const $ = id => document.getElementById(id), st = $('st'), cv = $('fx'), x = cv.getContext('2d');
+function idioma(l) { JI.pon(l); LG = JI.LG; try { vozK = ''; nivel(); } catch (e) {} document.documentElement.lang = l; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); }); document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('sel', b.dataset.lang === l)); }
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); idioma(b.dataset.lang); }));
+
+/* ---------- sonido sintetizado (Web Audio) ---------- */
+let MUDOL = false; try { MUDOL = localStorage.getItem('EK_MUDO') === '1'; } catch (e) {}   /* v31.2 · silencio propio del juego, con su botón */
+const MUDO = () => { if (MUDOL) return true; try { return EMB && !!parent.APP_MUTED; } catch (e) { return false; } };
+let AC = null; const ac = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (AC && AC.state === 'suspended') AC.resume(); return AC; };
+function tono(f0, f1, d, tipo, vol, t0) { const c = ac(); if (!c || MUDO()) return; const t = c.currentTime + (t0 || 0), o = c.createOscillator(), g = c.createGain(); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((vol || .2) * fxF(), t + .015); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .05); }
+function ruido(d, f, vol, t0) { const c = ac(); if (!c || MUDO()) return; const t = c.currentTime + (t0 || 0), n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); fl.type = 'lowpass'; fl.frequency.value = f; g.gain.value = vol * fxF(); s.buffer = b; s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t); }
+const SMP = {}, smp = (n, v) => { if (MUDO()) return; try { const a = (SMP[n] = SMP[n] || new Audio('../packs/comun/fx/' + n + '.mp3')).cloneNode(); a.volume = (v || .7) * fxF(); a.play().catch(() => {}); } catch (e) {} };   /* v23.0 · sonidos grabados: el tesoro al acertar, la trampa al fallar y la puerta de piedra */
+const SND = { tiro() { tono(520, 1900, .22, 'sine', .14); tono(780, 2600, .18, 'triangle', .07); ruido(.18, 5200, .05); },
+  bien() { [1318, 1661, 1976, 2637].forEach((f, i) => tono(f, f * 1.002, .9, 'sine', .11, i * .07)); ruido(.4, 9000, .03); },
+  piedra() { tono(140, 45, .5, 'sine', .35); ruido(.45, 420, .35); },
+  boton() { tono(880, 1320, .08, 'square', .05); } };
+
+/* ---------- música dinámica (v17.6): los dos temas repartidos por la aventura, con fundidos entre tramos (packs/ekchuah/musica.json) · v46.5: tercer tema, «arca» (The Mistery of the Lost Ark), solo para cambios dramáticos (tramo «tunel») · v46.7: cuarto tema, «puerta» (Cinematic Intro), música completa de la escena del Alux · v46.8: quinto tema, «suspense» (Suspense Thriller), música de la escena del cacao (A05) · v46.10: sexto tema, «fondo» (Ancient Civ de The Mountain), fondo por defecto de las escenas sin específica ---------- */
+const MUS = { j: null, buf: {}, s: null, g: null, k: '', filt: null, vol: .34, duck: false, apa: false };
+function fxF() { return MUS.duck ? .45 : 1; }   /* v43 - factor de ducking de los FX (grabados y sintetizados) mientras suena una voz */
+/* v39 · nivel único de música: volumen del tramo × estado de antorchas (musApaga) × ducking bajo la voz */
+function nivelMus() { if (MUDO()) return 0; const tr = MUS.j && MUS.k ? MUS.j.tramos[MUS.k] : null, f = tr && tr[4] != null ? tr[4] : 1; return MUS.vol * f * (MUS.apa ? .6 : 1) * (MUS.duck ? .3 : 1); }
+function duckVoz(on) { if (MUS.duck === on) return; MUS.duck = on; if (MUS.g && AC) try { MUS.g.gain.setTargetAtTime(nivelMus(), AC.currentTime, .12); } catch (e) {} try { if (AMB.g && AC) AMB.g.gain.setTargetAtTime(nivelAmb(), AC.currentTime, .12); } catch (e) {} Object.values(POOL).forEach(q => { try { q.volume = on ? .22 : 1; } catch (e) {} }); }   /* v43 - el audio incrustado de los videos tambien baja bajo la voz (antes sonaba siempre a 1,0, sin ducking) */
+async function musCarga() { if (MUS.j) return; const c = ac(); if (!c) return; try { MUS.j = await fetch('../packs/ekchuah/musica.json?v=' + VQ).then(r => r.json()); await Promise.all(Object.keys(MUS.j.fuentes).map(async n => { MUS.buf[n] = await fetch('../packs/ekchuah/' + n + '.mp3?v=' + VQ).then(r => r.arrayBuffer()).then(a => c.decodeAudioData(a)); })); } catch (e) { MUS.j = null; } }
+async function mus(k, fade) { if (MUS.k === k) return; MUS.k = k; await musCarga(); if (MUS.k !== k || !MUS.j) return; const c = ac(), tr = MUS.j.tramos[k]; if (!c || !tr || !MUS.buf[tr[0]]) return; const t = c.currentTime, f = fade || 1.6;
+  if (MUS.s) { const g0 = MUS.g, s0 = MUS.s; g0.gain.cancelScheduledValues(t); g0.gain.setValueAtTime(g0.gain.value, t); g0.gain.linearRampToValueAtTime(0, t + f); try { s0.stop(t + f + .05); } catch (e) {} }
+  const s = c.createBufferSource(), g = c.createGain(), fl = c.createBiquadFilter(); s.buffer = MUS.buf[tr[0]]; if (tr[2] != null) { s.loop = true; s.loopStart = tr[2]; s.loopEnd = tr[3]; } fl.type = 'lowpass'; fl.frequency.value = 20000; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(nivelMus(), t + f); s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t, tr[1]); MUS.s = s; MUS.g = g; MUS.filt = fl;
+  if (tr[2] == null) s.onended = () => { if (MUS.s === s) { MUS.s = null; MUS.k = ''; } }; }
+function musApaga(on) { if (!MUS.filt || !AC) return; const t = AC.currentTime; MUS.filt.frequency.cancelScheduledValues(t); MUS.filt.frequency.setTargetAtTime(on ? 700 : 20000, t, .25); MUS.apa = on; MUS.g.gain.setTargetAtTime(nivelMus(), t, .25); }   /* al perder: la música se apaga y suena lejana hasta que vuelves a encender las antorchas */
+function musPara(f) { if (!MUS.s || !AC) return; const t = AC.currentTime; MUS.g.gain.setTargetAtTime(0, t, (f || .8) / 3); try { MUS.s.stop(t + (f || .8)); } catch (e) {} MUS.s = null; MUS.k = ''; }
+/* v43 - respiro entre escenas: al cambiar de escena la musica baja a cero y vuelve en ~2 s, y el ambiente se retira a un tercio; sin esto, el bucle temploBajo (13 de 16 escenas) y el lecho de ambiente suenan como un bloque continuo de principio a fin */
+function musRespira() { if (!AC) return; const t = AC.currentTime; if (MUS.g) { const g = MUS.g; try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .7); g.gain.linearRampToValueAtTime(nivelMus(), t + 2.2); } catch (e) {} } if (AMB.g) { const g = AMB.g; try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(nivelAmb() * .3, t + .7); g.gain.linearRampToValueAtTime(nivelAmb(), t + 2.2); } catch (e) {} } }
+
+/* v41 · CANAL DE AMBIENTE (fábrica 2026-12-22, decisión de Josep 2026-12-21): lecho interior separado de la música, en packs/ekchuah/audio/. «Temple Echoes» (Mohamed Hassan, Pixabay 338505) para interiores con eco a −14 dB rel. (0,20); «Eclipse Rising» (Pixabay 392560) para eclipse/cúpula/clímax a −20 dB rel. (0,10: la pista viene ~5 dB más fuerte). Crossfade al cambiar de escena y ducking bajo la voz: −10 dB extra (×0,32) mientras suena una voz, vía duckVoz.
+v46.3 (Josep, 26-12-2026): se suma «Jungle Ambience» (emycutiepants, Pixabay 339096) como lecho de la PORTADA/INTRO, en bucle bajo el tema aventura («The Jungle Citadel»). Ganancia 0,30 (−10,5 dB rel.): la pista viene ~6 dB más baja que Temple Echoes (media −24,2 dB), así que el lecho queda en ≈−34,7 dBFS medios, unos 10 dB por debajo de la música de portada (≈−24,1 dBFS) y ~3 dB por debajo de los otros lechos. La pista nace en bucle limpio (empieza y acaba en 0,00 en ambos canales: unión sin clic, verificada por medición) y se carga tal cual, sin fundido cruzado añadido. Arranca en portadaMus() y se desvanece en conGuia(), al empezar la intro del guía. Recurso FX compartido: usable en otros tramos y juegos (ver musica.json). */
+const AMB = { buf: {}, s: null, g: null, k: '__ini__', vol: { echoes: .20, eclipse: .10, jungla: .30 } };
+function nivelAmb() { if (MUDO()) return 0; return (AMB.vol[AMB.k] || 0) * (MUS.duck ? .32 : 1); }
+async function ambCarga() { if (AMB.buf.echoes) return; const c = ac(); if (!c) return; try { for (const par of [['echoes', 'temple-echoes'], ['eclipse', 'eclipse-rising'], ['jungla', 'jungle-ambience']]) AMB.buf[par[0]] = await fetch('../packs/ekchuah/audio/' + par[1] + '.mp3?v=' + VQ).then(r => r.arrayBuffer()).then(a => c.decodeAudioData(a)); } catch (e) { AMB.buf = {}; } }
+async function amb(k, fade) { if (AMB.k === k) return; AMB.k = k; const c = ac(); if (!c) return; const t = c.currentTime, f = fade || 1.6;
+  if (AMB.s) { const g0 = AMB.g, s0 = AMB.s; g0.gain.cancelScheduledValues(t); g0.gain.setValueAtTime(g0.gain.value, t); g0.gain.linearRampToValueAtTime(0, t + f); try { s0.stop(t + f + .05); } catch (e) {} AMB.s = null; AMB.g = null; }
+  if (!k) return; await ambCarga(); if (AMB.k !== k || !AMB.buf[k]) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = AMB.buf[k]; s.loop = true; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(nivelAmb(), t + f); s.connect(g); g.connect(c.destination); s.start(t); AMB.s = s; AMB.g = g; }
+function ambPara(f) { if (AMB.s && AC) { const t = AC.currentTime; AMB.g.gain.setTargetAtTime(0, t, (f || .8) / 3); try { AMB.s.stop(t + (f || .8)); } catch (e) {} } AMB.s = null; AMB.g = null; AMB.k = '__ini__'; }
+const TRAMOAMB = { alux: 'echoes', cacao: 'echoes', jade: 'echoes', jade2: 'echoes', santuario: 'echoes', mercado: 'echoes', cacaotal: 'echoes', fermentacion: 'echoes', tueste: 'echoes', molienda: 'echoes', tributo: 'eclipse', cenote: 'echoes', observatorio: 'echoes', calendario: 'echoes', eclipse: 'eclipse', puente: 'echoes', cupula: 'eclipse' };
+/* JUEGO AMPLIABLE: para una escena nueva, añadir su vídeo en VID y NEXT, su prueba en PRUEBA y aquí qué tramo de música le toca (o un tramo nuevo en musica.json) */
+/* v39 · la pista de la introducción («aventura») suena SOLO en la pantalla única de apertura (tramo 'portada'); el interior usa 'temploBajo' (tema del templo a volumen reducido). En el repo NO existe ninguna pista ambiental interior suave: es el hueco a producir si Josep lo decide (ver musica.json). */
+const TRAMO = { alux: 'puerta', cacao: 'suspense', jade: 'galeria', jade2: 'galeria', santuario: 'ritual',   /* v46 · galerias conectado a su escena (2b_galeria_jade) · v46.7 · el Alux suena ENTERO con el tramo 'puerta' («Cinematic Intro» desde 0, sustitución indicada por Josep): 'acertijo' vuelve a quedar sin uso, como desde v39 a v46, sin borrarse de musica.json · v46.8 · el cacao suena con el tramo 'suspense' («Suspense Thriller» desde el segundo 14, sustitución indicada por Josep) · v46.10 · NORMA de Josep: «Ancient Civ» (The Mountain) es el FONDO POR DEFECTO de las escenas sin específica, en sustitución de 'temploBajo': pasan a 'fondo' mercado, cacaotal, fermentacion, tueste, molienda, jade (venía de 'galerias', que queda sin uso), cenote, observatorio, calendario, eclipse, puente y cupula (venía de 'santuario', que sigue en tributo y santuario); 'temploBajo' queda SIN USO, sin borrarse de musica.json · v46.11 · la galería de Jade estrena específica NUEVA: tramo 'galeria' («Ancient Mongolian Epic Soundtrack 02» de VJ Galaxy, bucle 40–220, factor 0,8), indicada por Josep; jade sale de 'fondo'; 'galerias' sigue sin uso · v46.12 · la cúpula vuelve a 'santuario' por decisión de Josep (se queda con su específica anterior); sale de 'fondo' · v46.13 · el tueste estrena específica NUEVA: tramo 'fuego' («Fire Chant» de OneDaneira, bucle 10–77, factor 1,2), indicada por Josep; tueste sale de 'fondo' · v46.14 · la molienda estrena específica NUEVA: tramo 'mistica' («Mistic» de Elenatelion, bucle 20–90, factor 1), indicada por Josep; molienda sale de 'fondo' · v46.15 · el santuario estrena específica NUEVA: tramo 'ritual' («Magical Ritual Shaman Amazonian Indians» de Denis Pavlov Music, bucle 5–115, factor 0,7 ajustado por medición), indicada por Josep; santuario sale de 'santuario', que sigue vivo en tributo y cupula · v46.16 · la Galería de Jade se rehace en DOS FASES (la pantera recuperada + el Simón del Guardián): la fase 1 conserva la clave 'jade' (ahora suena el clip de la pantera) y la fase 2 es la clave nueva 'jade2' (el clip del guerrero); AMBAS suenan con el tramo 'galeria', la escena entera con su específica */ mercado: 'fondo', cacaotal: 'fondo', fermentacion: 'fondo', tueste: 'fuego', molienda: 'mistica', tributo: 'santuario', cenote: 'fondo', observatorio: 'fondo', calendario: 'fondo', eclipse: 'fondo', puente: 'fondo', cupula: 'santuario' };
+
+/* ---------- vídeos: uno por escena, con el siguiente ya cargado ---------- */
+const VID = { intro: '00_intro_titulo', chico: '0a_intro_chico', chica: '0a_intro_chica', tunel: '0b_descenso_tunel', alux: '1a_acertijo_alux', cacao: '2a_pasadizo_cacao', jade: '2b_galeria_pantera', jade2: '2b_galeria_jade', santuario: '3a_santuario_ekchuah', finSol: '3b_final_victoria', finJade: '3b_final_jade', mercado: '2c_mercado_cacao', cacaotal: '2d_cacaotal', fermentacion: '2e_fermentacion', tueste: '2f_tueste', molienda: '2g_piedra_moler', tributo: '2h_tributo', cenote: '2c_cenote_estrellas', observatorio: '2d_observatorio', calendario: '2e_calendario', eclipse: '2f_eclipse', puente: '2g_puente_serpiente', cupula: '2h_cupula_jade' };
+const NEXT = { intro: ['chico', 'chica'], chico: ['tunel'], chica: ['tunel'], tunel: ['alux'], alux: ['cacao', 'jade'], cacao: ['mercado'], mercado: ['cacaotal'], cacaotal: ['fermentacion'], fermentacion: ['tueste'], tueste: ['molienda'], molienda: ['tributo'], tributo: ['santuario'], jade: ['jade2'], jade2: ['cenote'], cenote: ['observatorio'], observatorio: ['calendario'], calendario: ['eclipse'], eclipse: ['puente'], puente: ['cupula'], cupula: ['finJade'], santuario: ['finSol'] };
+const POOL = {}; let actual = null, subK = '', subAct = null, subLg = '', rotK = '';
+/* el subtítulo que toca según el segundo del vídeo en pantalla; se quita solo cuando nadie habla, y también si taparía el blanco al que hay que apuntar */
+function subs() { let c = null; const v = actual;
+  if (v && subK && (E.esc === 'video' || E.esc === 'prueba') && v.classList.contains('on') && !v.ended) { const t = v.currentTime; c = (SUBS[subK] || []).find(q => t >= q.a && t <= q.b) || null; }
+  if (c && E.esc === 'prueba' && E.armado && PRUEBA[E.prueba].zonas.some(z => z.r[3] > 80 && z.r[0] < 70 && z.r[2] > 30)) c = null;
+  if (c && SUBF[subK] && !MUDO() && !(EMB && parent.MS_VOCES === false)) { const pk = subK + '|' + c.a + '|' + LG; if (pk !== subVozK) { subVozK = pk; encolaVoz(SUBF[subK]); } }   /* v38 · el diálogo grabado suena al abrirse su ventana de subtítulo */
+  if (c !== subAct || subLg !== LG) { subAct = c; subLg = LG; const el = $('subs'); if (!c) el.classList.remove('on'); else { $('subsQ').textContent = typeof c.q === 'string' ? c.q : JI.U(c.q[LG] || c.q.es); $('subsT').textContent = JI.U(c[LG] || c.es); el.classList.add('on'); } }
+  /* rótulos de los blancos que llevan nombre (los dos arcos), mientras se puede disparar */
+  const rk = E.esc === 'prueba' && E.armado ? E.prueba + LG : ''; if (rk !== rotK) { rotK = rk; document.querySelectorAll('.rot').forEach(n => n.remove()); if (rk) PRUEBA[E.prueba].zonas.forEach(z => { if (!z.rot) return; const d = document.createElement('div'); d.className = 'rot'; d.style.left = (z.r[0] + z.r[2]) / 2 + '%'; d.style.top = (z.r[3] - 2) + '%'; d.textContent = T(z.rot); st.appendChild(d); }); } }
+function vid(k) { if (POOL[k]) return POOL[k]; const v = document.createElement('video'); v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata'; v.src = '../juegos/ekchuah/' + VID[k] + '.mp4?v=' + VQ;
+  if (k === 'finJade') v.addEventListener('error', () => { if (v.dataset.reint) { if (v.dataset.want) final(); return; } v.dataset.reint = 1; v.src = '../juegos/ekchuah/' + VID.finJade + '.mp4?v=' + VQ + '&r=1'; v.load(); if (v.dataset.want) v.play().catch(() => {}); }, true);   /* v46 · si el final de Jade falla, se reintenta EL MISMO fichero una vez y, si sigue fallando, se pasa al panel final de la ruta Jade: eliminada la antigua red que lo sustituía por el final Sol con filtro esmeralda (otro final disfrazado) */
+  st.insertBefore(v, cv); POOL[k] = v; return v; }
+function precarga(k) { (NEXT[k] || []).forEach(n => { const v = vid(n); if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); } }); }
+function reproduce(k, alFinal) { const v = vid(k); precarga(k); paraVoces(); musRespira(); subK = k; v.muted = MUDO(); v.currentTime = 0; v.dataset.want = 1; v.onended = () => { v.dataset.want = ''; alFinal && alFinal(); }; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
+  v.classList.add('on'); if (actual && actual !== v) { const a = actual; setTimeout(() => { a.classList.remove('on'); a.pause(); }, 360); } actual = v; $('bg').classList.remove('on'); return v; }
+
+/* ---------- estado del juego ---------- */
+const NIV = (location.search.match(/[?&]modo=(facil|normal|dificil)/) || [])[1] || 'normal';
+const E = { esc: 'ini', guia: '', pts: 0, best: 0, jug: null, ant: 3, prueba: null, armado: false, tPrueba: 0, tMax: 10, ruta: '', bloq: 0, pausa: false, fin: false };
+const RUTA = { sol: 'rutaSol', jade: 'rutaJade' };
+/* zonas de disparo, en % del vídeo [x0, y0, x1, y1] (tecla D para verlas y ajustarlas) */
+const PRUEBA = {
+  alux: { t: 10, msg: 'arcos', zonas: [{ id: 'izq', r: [12, 8, 35, 74], col: '#ffc93a', ir: 'cacao', pts: 100, ruta: 'sol', rot: 'arcoIzq' }, { id: 'der', r: [64, 6, 88, 74], col: '#3bf3c8', ir: 'jade', pts: 100, ruta: 'jade', rot: 'arcoDer' }], fueraNoCuenta: true, alAgotar: 'izq' },
+  cacao: { t: 8, msg: 'vasijas', zonas: [{ id: 'sol', r: [38, 24, 63, 76], col: '#ffc93a', ir: 'mercado', pts: 300 }], fueraNoCuenta: true, malAgotar: 'noVasija' },
+  jade: { t: 8, msg: 'medallon', zonas: [{ id: 'medallon', r: [41, 67, 59, 92], col: '#3bffb0', ir: 'jade2', pts: 100 }], malFuera: 'noMedallon', malAgotar: 'noMedallon' },   /* v46.16 · FASE 1 · la pantera recuperada (clip 2b_galeria_pantera, el anterior a la regeneración v42): un solo disparo al centro del medallón brillante de su pecho, con la voz sub_jade tal cual se escribió para este clip; zona calibrada sobre los fotogramas de 8 s y del final (10,0 s) del clip, donde el medallón ocupa x 40–60 %, y 66–93 %; al acertar se pasa a la fase 2 y el total de la escena se mantiene: 100 + 200 = 300, como antes */
+  jade2: { t: 40, msg: 'jade2', mec: 'destellos', premio: ['cenote', 200], zonas: [{ id: 'paredIzq', r: [2, 30, 21, 79], col: '#3bffb0' }, { id: 'medallon', r: [43, 32, 61, 65], col: '#3bffb0' }, { id: 'paredDer', r: [78, 28, 98, 80], col: '#3bffb0' }], fueraNoCuenta: true, malAgotar: 'noOrdenJade' },   /* v46.16 · FASE 2 · el Guardián (clip 2b_galeria_jade): Simón de destellos superpuestos — pared de glifos izquierda / gran medallón del altar / pared de glifos derecha — con las zonas calibradas sobre el fotograma final del clip (9,9 s) */
+  santuario: { t: 8, msg: 'cristal', zonas: [{ id: 'cristal', r: [43, 22, 58, 45], col: '#ffe08a', ir: 'finSol', pts: 500 }], malFuera: 'noCristal', malAgotar: 'noCristal' },
+  /* v44 · ZONAS RECALIBRADAS sobre el fotograma final de cada clip (auditoría de jueces 2026-12-25): cada zona cae sobre el objeto que la instrucción nombra; en cacaotal se retiró la puntería móvil (el blanco es la vaina dorada real, fija, y manda en los solapes) y en cacao/molienda se retiraron las zonas señuelo sin objeto real. */
+  mercado: { t: 30, msg: 'mercado', mec: 'pesos', premio: ['cacaotal', 150], zonas: [{ id: 'vaina', r: [2, 74, 25, 100], peso: 1, col: '#ffd23f' }, { id: 'vasija', r: [26, 76, 39, 100], peso: 3, col: '#ffc93a' }, { id: 'jade', r: [63, 79, 93, 100], peso: 5, col: '#3bffb0' }], fueraNoCuenta: true, malAgotar: 'noMercado' },
+  cacaotal: { t: 15, msg: 'cacaotal', premio: ['fermentacion', 200], zonas: [{ id: 'dorada', r: [38, 35, 46, 56], col: '#ffd23f', ir: 'fermentacion', pts: 200 }, { id: 'verde', r: [31, 8, 36, 20], mal: 'noCacaotal' }, { id: 'roja', r: [44, 10, 50, 22], mal: 'noCacaotal' }], fueraNoCuenta: true, malAgotar: 'noCacaotalFin' },
+  fermentacion: { t: 25, msg: 'fermentacion', mec: 'secuencia', premio: ['tueste', 250], zonas: [{ id: 'caja1', r: [11, 46, 40, 84], col: '#ffc93a' }, { id: 'glifo', r: [41, 46, 66, 85], col: '#ffc93a' }, { id: 'caja2', r: [67, 46, 93, 85], col: '#ffc93a' }], fueraNoCuenta: true, malAgotar: 'noFermentacionFin' },
+  tueste: { t: 25, msg: 'tueste', mec: 'ritmo', premio: ['molienda', 300], zonas: [{ id: 'horno1', r: [4, 30, 37, 78], mal: 'noTueste' }, { id: 'glifo', r: [38, 30, 67, 78], col: '#ff9a3a' }, { id: 'horno2', r: [68, 30, 97, 78], mal: 'noTueste' }], fueraNoCuenta: true, malAgotar: 'noTuesteFin' },
+  molienda: { t: 15, msg: 'molienda', mec: 'compuertas', premio: ['tributo', 350], zonas: [{ id: 'sol', r: [46, 74, 66, 100], col: '#ffe08a' }], fueraNoCuenta: true, malAgotar: 'noMoliendaFin' },
+  tributo: { t: 35, msg: 'tributo', mec: 'simon', premio: ['santuario', 400], zonas: [{ id: 'sol', r: [20, 55, 31, 100], col: '#ffc93a' }, { id: 'vaina', r: [44, 60, 56, 100], col: '#ffd23f' }, { id: 'estrella', r: [67, 55, 79, 100], col: '#3bffb0' }], fueraNoCuenta: true, malAgotar: 'noTributo' },
+  cenote: { t: 12, msg: 'cenote', zonas: [{ id: 'cielo', r: [51, 22, 56, 32], mal: 'noCenote' }, { id: 'reflejo', r: [45, 58, 62, 80], col: '#3bffb0', ir: 'observatorio', pts: 150 }], fueraNoCuenta: true, malAgotar: 'noCenoteFin' },
+  observatorio: { t: 14, msg: 'observatorio', zonas: [{ id: 'ventana', r: [46, 26, 54, 68], col: '#3bffb0', ir: 'calendario', pts: 200 }], malFuera: 'noObservatorio', malAgotar: 'noObservatorio' },
+  calendario: { t: 20, msg: 'calendario', mec: 'glifos', premio: ['eclipse', 250], zonas: [{ id: 'rueda', r: [27, 37, 40, 59], col: '#3bffb0' }], malFuera: 'noCalendario', malAgotar: 'noCalendario' },
+  eclipse: { t: 7, msg: 'eclipse', zonas: [{ id: 'falso1', r: [49, 78, 65, 93], mal: 'noEclipseMal' }, { id: 'corona', r: [60, 5, 80, 42], col: '#ffe08a', ir: 'puente', pts: 300 }, { id: 'falso2', r: [64, 72, 90, 90], mal: 'noEclipseMal' }], fueraNoCuenta: true, malAgotar: 'noEclipse' },
+  puente: { t: 10, msg: 'puente', zonas: [{ id: 'ojo', r: [62, 36, 75, 54], col: '#3bffb0', ir: 'cupula', pts: 350 }], malFuera: 'noPuente', malAgotar: 'noPuente' },
+  cupula: { t: 30, msg: 'cupula', mec: 'ruta', premio: ['finJade', 400], zonas: [{ id: 'cenote', r: [6, 8, 24, 40], col: '#3bffb0' }, { id: 'venus', r: [28, 8, 46, 40], col: '#3bffb0' }, { id: 'calendario', r: [50, 8, 68, 40], col: '#3bffb0' }, { id: 'eclipse', r: [72, 8, 90, 40], col: '#3bffb0' }, { id: 'disco', r: [40, 8, 65, 42], col: '#3bffb0' }], fueraNoCuenta: true, malAgotar: 'noCupula' } };
+{ const kn = { facil: 1.5, dificil: .65 }[(location.search.match(/[?&]modo=(\w+)/) || [])[1]] || 1; Object.values(PRUEBA).forEach(p => { p.t = Math.round(p.t * kn); }); }   /* v18.66 · el nivel del jugador: más o menos tiempo en cada prueba */
+/* ---------- v40 · motor de mecánicas diseñadas (una distinta por escena) ---------- */
+const MECGLIFOS = ['☀', '☾', '★', '🌽', '🐆', '✦'];
+function mecInit(k) { const P = PRUEBA[k]; E.mec = null; if (!P || !P.mec) return; const M = { tipo: P.mec, t0: 0, fase: 'juega', idx: 0 };
+  if (P.mec === 'pesos') { M.meta = 8; M.acc = 0; }
+  if (P.mec === 'secuencia') { M.sec = [0, 1, 2].sort(() => Math.random() - .5); M.fase = 'muestra'; }
+  if (P.mec === 'simon') { M.sec = ['sol', 'vaina', 'estrella']; M.ronda = 1; M.fase = 'muestra'; }
+  if (P.mec === 'destellos') { M.ronda = 1; M.fase = 'muestra'; mecSecDestellos(M, P); }   /* v46.16 · Simón del Guardián: rondas de 3, 4 y 5 destellos (el nivel del jugador solo escala el TIEMPO de las pruebas, como en el resto: ninguna mecánica adapta su longitud al nivel) */
+  if (P.mec === 'ritmo') { M.golpes = 0; M.meta = 3; M.periodo = 800; }
+  if (P.mec === 'glifos') { M.vel = 650; M.objetivo = 0; }
+  if (P.mec === 'ruta') { M.orden = ['cenote', 'venus', 'calendario', 'eclipse']; M.disco = false; }
+  if (P.mec === 'compuertas') { M.ciclo = 1200; }
+  E.mec = M; }
+function mecSecDestellos(M, P) { const n = 2 + M.ronda; M.sec = []; for (let i = 0; i < n; i++) { let s = Math.floor(Math.random() * P.zonas.length); if (i >= 2 && s === M.sec[i - 1] && s === M.sec[i - 2]) s = (s + 1) % P.zonas.length; M.sec.push(s); } M.idx = 0; }   /* v46.16 · la secuencia de cada ronda es aleatoria, sin tres zonas iguales seguidas */
+function mecPremio(P) { const z = P.zonas.find(q => q.id === 'disco') || P.zonas[0]; return { r: z.r, col: '#ffd23f', ir: P.premio[0], pts: P.premio[1] }; }
+function mecMuestra(now) { const M = E.mec; if (!M || M.fase !== 'muestra') return -1; const pasoMs = M.tipo === 'destellos' ? 850 : 900, paso = Math.floor((now - M.t0) / pasoMs), total = M.tipo === 'simon' ? M.ronda : (M.sec ? M.sec.length : 0);   /* v46.16 · los destellos van a 850 ms por paso (600 encendido + 250 de pausa); las demás secuencias siguen a 900 ms */
+  if (paso >= total) { M.fase = 'juega'; M.idx = 0; E.tPrueba = 0; return -1; } return paso; }
+function mecZonaMuestra(P, paso) { const M = E.mec; if (M.tipo === 'secuencia' || M.tipo === 'destellos') return P.zonas[M.sec[paso]]; if (M.tipo === 'simon') return P.zonas.find(q => q.id === M.sec[paso]); return null; }
+function mecRitmoOk(now) { const M = E.mec, f = (now - M.t0) % M.periodo; return f < 300 || f > M.periodo - 200; }
+function mecPuertaAbierta(now) { const M = E.mec; return ((now - M.t0) % (M.ciclo * 2)) < M.ciclo; }
+function mecGlifoActual(now) { const M = E.mec; return Math.floor((now - M.t0) / M.vel) % MECGLIFOS.length; }
+function mecReiniciaMuestra() { const M = E.mec; M.fase = 'muestra'; M.idx = 0; M.t0 = performance.now(); }
+function mecDispara(P, z) { const M = E.mec; if (!M) return false;
+  if (M.fase === 'muestra') return true;
+  if (M.tipo === 'pesos') { if (!z || z.peso == null) return true; M.acc += z.peso; puntos(10); estallido(z, z.col || '#ffd23f', 25);
+    if (M.acc === M.meta) { acierto(mecPremio(P)); } else if (M.acc > M.meta) { M.acc = 0; puntos(-50); SND.piedra(); aviso(T('noMercado'), 2600); habla('noMercado'); } return true; }   /* v46 · pasarse de peso también suena */
+  if (M.tipo === 'secuencia') { if (!z) return true; const zi = P.zonas.indexOf(z);
+    if (zi === M.sec[M.idx]) { M.idx++; estallido(z, '#ffc93a', 25); if (M.idx >= M.sec.length) acierto(mecPremio(P)); }
+    else { fallo('noFermentacion'); if (E.esc === 'prueba') mecReiniciaMuestra(); } return true; }
+  if (M.tipo === 'simon') { if (!z) return true; const rondaSec = M.sec.slice(0, M.ronda);
+    if (z.id === rondaSec[M.idx]) { M.idx++; estallido(z, z.col || '#ffd23f', 25);
+      if (M.idx >= rondaSec.length) { if (M.ronda >= M.sec.length) acierto(mecPremio(P)); else { M.ronda++; aviso(MT('memoriza'), 1500); mecReiniciaMuestra(); } } }
+    else { fallo('noOrden'); if (E.esc === 'prueba') mecReiniciaMuestra(); } return true; }
+  if (M.tipo === 'destellos') { if (!z) return true; const zi = P.zonas.indexOf(z);   /* v46.16 · repetir el orden de los destellos; el error suena con su aviso propio (noOrdenJade) y la misma secuencia se muestra de nuevo */
+    if (zi === M.sec[M.idx]) { M.idx++; M.flashZ = z; M.flashT = performance.now(); estallido(z, z.col || '#3bffb0', 25);
+      if (M.idx >= M.sec.length) { if (M.ronda >= 3) acierto(mecPremio(P)); else { M.ronda++; mecSecDestellos(M, P); aviso(MT('memoriza'), 1500); mecReiniciaMuestra(); } } }
+    else { fallo('noOrdenJade'); if (E.esc === 'prueba') mecReiniciaMuestra(); } return true; }
+  if (M.tipo === 'ritmo') { if (!z) return true; const now = performance.now();
+    if (z.id === 'glifo') { if (mecRitmoOk(now)) { M.golpes++; estallido(z, '#ff9a3a', 30); if (M.golpes >= M.meta) acierto(mecPremio(P)); else aviso(MT('aRitmo') + M.golpes + ' / ' + M.meta, 1200); }
+      else { aviso(MT('fueraRitmo'), 1600); E.tPrueba = Math.min(E.tMax, E.tPrueba + 1.5); } }
+    else fallo('noTueste'); return true; }
+  if (M.tipo === 'glifos') { if (!z) { fallo(P.malFuera); return true; } const now = performance.now();
+    if (mecGlifoActual(now) === M.objetivo) acierto(mecPremio(P)); else { fallo('noCalendario'); M.vel = Math.max(340, M.vel - 70); } return true; }
+  if (M.tipo === 'ruta') { if (!z) return true;
+    if (z.id === 'disco') { if (M.disco) acierto(mecPremio(P)); else { aviso(T('noCupulaMal'), 2200); habla('noCupulaMal'); } return true; }
+    if (z.id === M.orden[M.idx]) { M.idx++; estallido(z, '#3bffb0', 25); if (M.idx >= M.orden.length) { M.disco = true; aviso(MT('discoOk'), 2400); } }
+    else { M.idx = 0; aviso(T('noCupulaMal'), 2200); habla('noCupulaMal'); } return true; }   /* v46 · los avisos de la ruta de la cúpula también suenan */
+  if (M.tipo === 'compuertas') { if (!z) return true; const now = performance.now();
+    if (z.id === 'sol') { if (mecPuertaAbierta(now)) acierto(mecPremio(P)); else { aviso(T('noPuerta'), 2000); E.tPrueba = Math.min(E.tMax, E.tPrueba + 2); } }   /* v46 · «noPuerta» queda SOLO en texto: no existe grabación noPuerta.mp3 en el pack (ni ES ni EN ni CA) y la reserva sintética está prohibida */
+    else if (z.mal) fallo(z.mal); return true; }
+  return false; }
+function mecDibuja(now) { const M = E.mec; if (!M || E.esc !== 'prueba' || !E.armado) return; const P = PRUEBA[E.prueba];
+  x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
+  const pill = txt => { x.font = '800 ' + Math.max(14, H * .026) + 'px "Barlow Semi Condensed",sans-serif'; const w = x.measureText(txt).width + H * .05; x.fillStyle = 'rgba(14,9,0,.85)'; x.strokeStyle = '#c9a13a'; x.lineWidth = 2; const bx = W / 2 - w / 2, by = H * .085, bh = H * .052; x.beginPath(); x.roundRect(bx, by, w, bh, bh / 2); x.fill(); x.stroke(); x.fillStyle = '#fff2c4'; x.fillText(txt, W / 2, by + bh / 2 + 1); };
+  if (M.fase === 'muestra') { const paso = mecMuestra(now); pill(MT('memoriza')); if (paso >= 0) { const z = mecZonaMuestra(P, paso); if (z) { const cx = (z.r[0] + z.r[2]) / 200 * W, cy = (z.r[1] + z.r[3]) / 200 * H, rr = Math.max((z.r[2] - z.r[0]) * W, (z.r[3] - z.r[1]) * H) / 200;
+    if (M.tipo === 'destellos') { const enc = (now - M.t0) % 850; if (enc < 600) { const a = .55 + .45 * Math.sin(enc / 600 * Math.PI), g = x.createRadialGradient(cx, cy, rr * .1, cx, cy, rr * 1.25); g.addColorStop(0, 'rgba(190,255,220,' + (.5 * a) + ')'); g.addColorStop(.55, 'rgba(59,255,176,' + (.38 * a) + ')'); g.addColorStop(1, 'rgba(59,255,176,0)'); x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect(cx - rr * 1.35, cy - rr * 1.35, rr * 2.7, rr * 2.7); x.restore(); x.strokeStyle = '#d8ffe9'; x.lineWidth = 4; x.shadowColor = '#3bffb0'; x.shadowBlur = 22; x.beginPath(); x.arc(cx, cy, rr * (1 + .1 * Math.sin(enc / 95)), 0, 6.283); x.stroke(); } }   /* v46.16 · el destello: resplandor radial pulsante, 600 ms encendido y 250 ms de pausa */
+    else { x.strokeStyle = '#ffe08a'; x.lineWidth = 4; x.shadowColor = '#ffb020'; x.shadowBlur = 18; x.beginPath(); x.arc(cx, cy, rr * (1 + .12 * Math.sin(now / 90)), 0, 6.283); x.stroke(); } } } x.restore(); return; }
+  if (M.tipo === 'pesos') pill(MT('balanza') + ' · ' + M.acc + ' / ' + M.meta + '  ⚖');
+  else if (M.tipo === 'secuencia' || M.tipo === 'simon' || M.tipo === 'destellos') pill(MT('tuTurno') + ' · ' + M.idx + ' / ' + (M.tipo === 'simon' ? Math.min(M.ronda, M.sec.length) : M.sec.length));
+  else if (M.tipo === 'ritmo') { const ok = mecRitmoOk(now); pill((ok ? '🥁 ● ' : '🥁 ○ ') + M.golpes + ' / ' + M.meta); }
+  else if (M.tipo === 'glifos') { const g = mecGlifoActual(now); pill(MECGLIFOS[g] + '  →  ⚿ ☀'); }
+  else if (M.tipo === 'compuertas') pill(mecPuertaAbierta(now) ? MT('compAbierta') + ' ✔' : MT('compCerrada') + ' ✖');
+  else if (M.tipo === 'ruta') pill(M.disco ? MT('discoOk') : MT('ordenRuta') + ' · ' + M.idx + ' / ' + M.orden.length);
+  if (M.tipo === 'destellos' && M.flashZ && now - M.flashT < 380) { const z = M.flashZ, cx = (z.r[0] + z.r[2]) / 200 * W, cy = (z.r[1] + z.r[3]) / 200 * H, rr = Math.max((z.r[2] - z.r[0]) * W, (z.r[3] - z.r[1]) * H) / 200, a = 1 - (now - M.flashT) / 380, g = x.createRadialGradient(cx, cy, rr * .1, cx, cy, rr * 1.2); g.addColorStop(0, 'rgba(190,255,220,' + (.45 * a) + ')'); g.addColorStop(1, 'rgba(59,255,176,0)'); x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect(cx - rr * 1.3, cy - rr * 1.3, rr * 2.6, rr * 2.6); x.restore(); x.strokeStyle = 'rgba(216,255,233,' + a + ')'; x.lineWidth = 3; x.shadowColor = '#3bffb0'; x.shadowBlur = 16; x.beginPath(); x.arc(cx, cy, rr, 0, 6.283); x.stroke(); x.shadowBlur = 0; }   /* v46.16 · al repetir la secuencia, cada toque ilumina la zona tocada */
+  x.restore(); }
+/* ---------- fin del motor de mecánicas ---------- */
+function puntos(v) { E.pts = Math.max(0, E.pts + v); $('pts').textContent = String(E.pts).padStart(5, '0'); manda({ t: 'pts', v: Math.max(E.pts, E.best) }); }   /* v31.2 · a la consola va la mejor expedición: «Jugar de nuevo» ya no le borra los puntos */
+const COSTE = 100;   /* v31.2 · reintentar una prueba cuesta puntos: tres fallos ya no salen gratis */
+function antorchas() { const a = $('ant'); if (a.children.length !== 3) { a.innerHTML = ''; for (let i = 0; i < 3; i++) { const im = new Image(); im.src = '../juegos/ekchuah/antorcha.webp'; im.alt = ''; a.appendChild(im); } } [...a.children].forEach((im, i) => im.classList.toggle('off', i >= E.ant)); }
+/* v31.2 · instrucción fija de la prueba: pictograma (la diana del color del blanco y el cetro apuntándola) y la frase, leída en voz alta una vez */
+function pictograma(col) { const c = $('insPic'), q = c.getContext('2d'), cx = 64, cy = 32; q.clearRect(0, 0, 96, 96); [[29, col], [21, '#1a1206'], [13, col], [5, '#fff8d8']].forEach(([r, f]) => { q.beginPath(); q.arc(cx, cy, r, 0, 6.283); q.fillStyle = f; q.fill(); }); q.lineWidth = 3; q.strokeStyle = '#1a1206'; q.beginPath(); q.arc(cx, cy, 29, 0, 6.283); q.stroke();
+  const px = 12, py = 94, a = Math.atan2(cx - px, py - cy), L = 46, tx = px + Math.sin(a) * L, ty = py - Math.cos(a) * L; q.save(); q.lineCap = 'round'; q.strokeStyle = 'rgba(255,200,60,.85)'; q.lineWidth = 7; q.shadowColor = '#ffb020'; q.shadowBlur = 8; q.beginPath(); q.moveTo(tx, ty); q.lineTo(cx, cy); q.stroke(); q.strokeStyle = '#fffbe6'; q.lineWidth = 2.5; q.stroke(); q.restore();
+  if (CET.complete && CET.naturalWidth) { const w = L * CET.naturalWidth / CET.naturalHeight; q.save(); q.translate(px, py); q.rotate(a); q.shadowColor = 'rgba(0,0,0,.7)'; q.shadowBlur = 5; q.drawImage(CET, -w / 2, -L, w, L); q.restore(); } }
+let vozK = '';
+/* v44 · voces grabadas EK CHUAH (packs/ekchuah/voces/<idioma>/<clave>.mp3): las 16 instrucciones de prueba, los 8 diálogos de vídeo y los 27 avisos de fallo/tiempo, en ES/EN/CA (los avisos se cablean en v46: hasta v45 existían en el pack pero no sonaban). SIN RESERVA SINTÉTICA: si una grabación falla se reintenta una vez y, si no, silencio con el texto en pantalla — la voz del sistema jamás sustituye a una grabación aprobada (auditoría de jueces 2026-12-25, §0) */
+const VOZGRAB = { arcos: 1, vasijas: 1, medallon: 1, cristal: 1, jade2: 1, mercado: 1, cacaotal: 1, fermentacion: 1, tueste: 1, molienda: 1, tributo: 1, cenote: 1, observatorio: 1, calendario: 1, eclipse: 1, puente: 1, cupula: 1,
+  noVasija: 1, noMedallon: 1, noCristal: 1, noMercado: 1, noCacaotal: 1, noCacaotalFin: 1, noFermentacion: 1, noFermentacionFin: 1, noTueste: 1, noTuesteFin: 1, noMolienda: 1, noMoliendaFin: 1, noTributo: 1, noCenote: 1, noCenoteFin: 1, noObservatorio: 1, noCalendario: 1, noEclipse: 1, noEclipseMal: 1, noPuente: 1, noCupula: 1, noCupulaMal: 1, noOrden: 1, noOrdenJade: 1, noAgua: 1, noLuna: 1, porIzq: 1, tiempo: 1 };   /* v46 · las 27 grabaciones de aviso del pack entran en el canal de voz (fallo/agotado y los avisos de mecánica las llaman con habla). OJO: «noPuerta» NO está: no existe noPuerta.mp3 en ningún idioma, su aviso queda solo en texto */
+const SUBF = { chico: 'sub_chico', chica: 'sub_chica', alux: 'sub_alux', cacao: 'sub_cacao', jade: 'sub_jade', santuario: 'sub_santuario', finSol: 'sub_finsol', finJade: 'sub_finjade' };
+/* v39 · CANAL ÚNICO DE VOZ: instrucciones (habla) y diálogos de vídeo (SUBF) pasan por la MISMA cola; una línea no empieza hasta que la anterior termina — nunca dos voces a la vez en ninguna escena ni transición. Mientras suena una voz, la música baja (duckVoz) y vuelve al terminar. */
+let subA = null, subVozK = '', colaVoz = [], vozBusy = false, vozCur = null, vozFin = null, vozActF = '';
+/* v46 · corte limpio de la voz en curso: fundido corto (0,25 s) y pausa; la promesa de vozSuena se resuelve 'stop' al terminar el fundido ('stop' = cortada, nunca reintento: eso sigue siendo solo para un fallo real de la grabación, false) */
+function desvaneceVoz(a, hecho) { let n = 0, listo = false; const fin = () => { if (listo) return; listo = true; clearInterval(iv); try { a.pause(); } catch (e) {} hecho(); }; const iv = setInterval(() => { n++; try { a.volume = Math.max(0, 1 - n / 10); } catch (e) {} if (n >= 10) fin(); }, 25); setTimeout(fin, 500); }
+function cortaVoz(a, f) { vozCur = null; vozActF = ''; desvaneceVoz(a, () => { if (vozFin === f) vozFin = null; f('stop'); }); }
+function paraVoces() { colaVoz = []; if (vozCur && vozFin) cortaVoz(vozCur, vozFin); else if (vozCur) { try { vozCur.pause(); } catch (e) {} vozCur = null; vozActF = ''; } subVozK = ''; try { speechSynthesis.cancel(); } catch (e) {} duckVoz(false); }   /* v46 · al cambiar de escena muere TODA voz de la escena anterior: la que suena se desvanece y la cola se vacía */
+/* v46 · corta SOLO la voz indicada si es la que está sonando (el diálogo de la escena que termina): la cola sigue viva y la siguiente voz —la instrucción de la prueba— arranca limpia en cuanto el fundido acaba, sin pisar ni ser pisada */
+function cortaVozActual(f) { if (f && vozCur && vozFin && vozActF === f) cortaVoz(vozCur, vozFin); }
+/* v43 - bus de voz por Web Audio a +2,3 dB (ganancia 1,3): las grabaciones vienen a -20/-22 LUFS, lo mas bajo de la mezcla, y el elemento <audio> no puede pasar de 1,0; los picos medidos (-3,7 dBTP max.) dejan margen sin clip */
+function vozSuena(src) { return new Promise(res => { try { speechSynthesis.cancel(); } catch (e) {} const a = new Audio(src); vozCur = a; vozActF = src.split('/').pop().split('?')[0].replace(/\.mp3$/, ''); try { const c = ac(); if (c) { const sn = c.createMediaElementSource(a), gn = c.createGain(); gn.gain.value = 1.3; sn.connect(gn); gn.connect(c.destination); } } catch (e) {} duckVoz(true); let done = false; vozFin = ok => { if (done) return; done = true; if (vozCur === a) { vozCur = null; vozActF = ''; } vozFin = null; duckVoz(false); res(ok); }; a.onended = () => { if (vozFin) vozFin(true); }; a.onerror = () => { if (vozFin) vozFin(false); }; a.play().catch(() => { if (vozFin) vozFin(false); }); }); }
+
+async function procesaCola() { if (vozBusy) return; vozBusy = true; while (colaVoz.length) { const it = colaVoz.shift(); if (it.f) { let ok = await vozSuena(it.f); if (ok === false) ok = await vozSuena(it.f); } } vozBusy = false; }   /* v45 · el reintento de v44 es SOLO ante un fallo real de la grabación (false); una línea cortada por paraVoces ('stop') muere ahí y nunca se repite en la escena siguiente (regresión detectada por Josep en v44: el diálogo del Alux volvía a sonar entero sobre el pasadizo) */
+function encolaVoz(f) { colaVoz.push({ f: f ? '../packs/ekchuah/voces/' + LG + '/' + f + '.mp3?v=' + VQ : null }); procesaCola(); }
+function habla(k) { try { if (MUDO() || (EMB && parent.MS_VOCES === false)) return; if (VOZGRAB[k]) encolaVoz(k); } catch (e) {} }   /* v44 · sin grabación no hay voz: el texto queda en pantalla, jamás la sintética */
+function instruccion() { const on = E.esc === 'prueba' && E.armado && !E.pausa, P = on && PRUEBA[E.prueba], k = on ? E.prueba + LG : ''; $('ins').classList.toggle('on', !!on); if (k !== vozK) { vozK = k; if (on) { $('insT').textContent = T(P.msg); pictograma((P.zonas.find(z => !z.mal) || {}).col || '#ffd23f'); } } }
+function arma() { E.armado = true; vozK = ''; habla(PRUEBA[E.prueba].msg); if (E.mec) { E.mec.t0 = performance.now(); if (E.mec.fase === 'muestra') aviso(T(PRUEBA[E.prueba].msg), 2600); } }
+let avT = 0; function aviso(t, ms) { const a = $('aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('on'), ms || 2200); }
+function panel(id) { document.querySelectorAll('.pan').forEach(p => p.classList.toggle('on', p.id === id)); }
+function saltar(on, fn, clave) { const b = $('saltar'); b.dataset.t = clave || 'saltar'; b.textContent = T(b.dataset.t); b.classList.toggle('on', !!on); b.onclick = on ? e => { e.stopPropagation(); SND.boton(); b.classList.remove('on'); fn(); } : null; }
+const manda = m => { if (EMB) try { parent.postMessage(m, location.origin); } catch (e) {} };
+
+/* ---------- escenas ---------- */
+function inicio() { E.esc = 'ini'; E.armado = false; paraVoces();   /* v45 · ninguna voz de la partida anterior sobrevive a la portada */ panel('ini'); $('hud').classList.remove('on'); $('aviso').classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} relevo();   /* v31.2 · portada limpia: sin avisos ni rótulos de la partida anterior */ Object.values(POOL).forEach(v => { v.classList.remove('on'); try { v.pause(); } catch (e) {} }); $('bg').classList.remove('on'); fondoPuerta(true); saltar(false); portadaMus(); }
+/* v39 · DECISIÓN 1A (Josep, 20-12-2026): pantalla ÚNICA de apertura — la escena de la puerta del templo (clip 00_intro_titulo) vive como fondo de la pantalla inicial, con el título y la elección de guía DENTRO de la escena; sin menú separado. El bucle usa el tramo de la puerta (desde 3,2 s) porque los primeros segundos del clip ya llevan el título incrustado y duplicaría el rótulo. */
+function fondoPuerta(on) { const b = $('bgv'); if (!b) return; if (on) { if (!b.src) { b.src = '../juegos/ekchuah/' + VID.intro + '.mp4?v=' + VQ; b.addEventListener('loadedmetadata', () => { try { b.currentTime = 3.2; } catch (e) {} }); b.addEventListener('timeupdate', () => { if (b.duration && b.currentTime >= b.duration - .12) { try { b.currentTime = 3.2; } catch (e) {} } }); } b.classList.add('on'); const p = b.play(); if (p) p.catch(() => { const go = () => { b.play().catch(() => {}); }; addEventListener('pointerdown', go, { once: true }); }); } else { b.classList.remove('on'); try { b.pause(); } catch (e) {} } }
+/* v18.1 · en la pantalla del rótulo ya suena la portada en bucle (antes no sonaba nada hasta pulsar EMPEZAR); si el navegador aún no deja sonar, arranca con el primer toque o tecla */
+function portadaMus() { if (MUDO()) return; mus('portada', 1.2); amb('jungla');   /* v46.3 · ambiente jungla en bucle bajo «The Jungle Citadel» durante la portada y la intro completa */ const c = AC; if (c && c.state === 'suspended') { const go = () => { ac(); }; addEventListener('pointerdown', go, { once: true, capture: true }); addEventListener('keydown', go, { once: true, capture: true }); } }
+function relevo() { const j = E.jug, r = $('relevo'), on = !!(j && j.v && j.v.length > 1 && j.n); r.classList.toggle('on', on); if (on) { $('relevoN').textContent = j.n; r.style.setProperty('--c', j.c || '#ffe08a'); } $('nombre').textContent = j && j.v && j.v.length > 1 ? j.n || '' : ''; }   /* v31.2 · relevo de turno: cada jugador ve su nombre y su color en la portada y en el marcador */
+function nivel() { const c = { facil: '#7dff9a', normal: '#ffe08a', dificil: '#ff8a6a' }[NIV]; const n = $('nivel'); n.textContent = T(NIV); n.style.color = c; }
+/* v45 · RESTAURADA la apertura aprobada (la que Josep echó en falta al jugar la v44): COMENZAR → la intro COMPLETA (00_intro_titulo desde 0: las guacamayas en vuelo, la vista de dron y el título dentro del propio clip, y la llegada a la puerta) → la elección tocando sobre los guías EN la escena del vídeo. La «pantalla única» de v39 había dejado la intro como fondo en bucle desde 3,2 s tras las tarjetas: la intro no se veía nunca y la elección salió del vídeo a dos cuadros. */
+function intro() { fondoPuerta(false); panel(''); E.esc = 'video'; reproduce('intro', eligeGuia); saltar(true, () => { const v = vid('intro'); v.currentTime = Math.max(0, v.duration - .05); }, 'saltarIntro'); }
+function eligeGuia() { saltar(false); E.esc = 'guias'; panel('guias'); const v = vid('chico'); v.preload = 'auto'; try { v.load(); } catch (e) {} const pon = () => { if (E.esc !== 'guias') return; try { v.currentTime = 1; } catch (e) {} try { v.pause(); } catch (e) {} v.classList.add('on'); if (actual && actual !== v) { actual.classList.remove('on'); try { actual.pause(); } catch (e) {} } actual = v; }; if (v.readyState >= 1) pon(); else v.addEventListener('loadedmetadata', pon, { once: true }); }   /* la escena de la elección es el fotograma del clip aprobado 0a (los dos guías ante la puerta); las zonas de toque van sobre cada personaje */
+function conGuia(gu) { fondoPuerta(false); amb('');   /* v46.3 · el ambiente jungla se desvanece al empezar la intro del guía */ E.guia = gu; $('reNom').textContent = T(gu) + ': '; SND.boton(); panel(''); const im = '../juegos/ekchuah/guia-' + gu + '.webp'; $('hudGui').style.backgroundImage = 'url(' + im + ')'; $('reGui').src = im; $('finGui').src = im;
+  E.esc = 'video'; reproduce(gu, () => { E.esc = 'video'; mus('tunel');   /* v46.5 · al empezar el vídeo del descenso, la música cruza (fundido del motor) al tramo «tunel» de «The Mistery of the Lost Ark» (arca, 45-53 s): cambio dramático pedido por Josep; el tramo portada queda solo para portada e intro del guía, y al acabar el descenso la escena del Alux cruza a «acertijo» como hasta ahora */ reproduce('tunel', () => empiezaJuego()); saltar(true, () => { const v = vid('tunel'); v.currentTime = Math.max(0, v.duration - .05); }, 'saltarIntro'); }); saltar(true, () => { const v = vid(gu); v.currentTime = Math.max(0, v.duration - .05); }, 'saltarIntro'); }
+function empiezaJuego() { try { MSCRED.quita(); } catch (e) {} saltar(false); E.tIni = performance.now(); E.ant = 3; antorchas(); puntos(0); $('hud').classList.add('on'); prueba('alux'); }
+function prueba(k) { mus(TRAMO[k] || 'fondo'); musRespira(); amb(k in TRAMOAMB ? TRAMOAMB[k] : 'echoes'); const P = PRUEBA[k]; E.prueba = k; E.armado = false; E.tPrueba = 0; E.tMax = P.t; E.esc = 'prueba'; saltar(false); mecInit(k); marcosCal();
+  let armada = false;   /* v45 · arma() como mucho una vez por prueba: acierto() pone E.armado=false y, si el vídeo aún sonaba, el ontimeupdate (o el onended) volvía a armar la misma prueba y la instrucción se encolaba dos veces */
+  const v = reproduce(k, () => { cortaVozActual(SUBF[k]); if (!armada) { armada = true; arma(); } E.congelado = true; });   /* v46 · al terminar el vídeo, su diálogo se desvanece ahí mismo: varias grabaciones duran más que su clip (Alux 15,4 s sobre 10 s) y ocupaban la cola durante la prueba, dejando la instrucción para el final del tiempo */
+  E.congelado = false; v.ontimeupdate = () => { if (!armada && actual === v && E.prueba === k && !E.armado && v.duration && v.currentTime >= v.duration - 3) { armada = true; arma(); } }; }
+function acierto(z) { const P = PRUEBA[E.prueba]; E.armado = false; SND.bien(); smp('tesoro-arpa', .7); puntos(z.pts || 0); estallido(z, z.col || '#ffd23f', 90); if (z.ruta) E.ruta = z.ruta;
+  const k = z.ir; setTimeout(() => { if (k === 'finSol' || k === 'finJade') { if (k === 'finJade') E.ruta = 'jade'; else if (!E.ruta) E.ruta = 'sol'; E.esc = 'video'; mus('final', 1.2); amb('eclipse'); reproduce(k, final); saltar(true, () => { const v = vid(k); v.currentTime = Math.max(0, v.duration - .05); }); } else prueba(k); }, 700); }
+function fallo(clave) { if (E.bloq > 0) return; E.bloq = 1.1; SND.piedra(); smp('trampa', .7); temblor = .45; E.ant = Math.max(0, E.ant - 1); antorchas(); aviso(T(clave), 2400); habla(clave); E.tPrueba = 0;   /* v46 · el aviso de fallo también SUENA: su grabación existe en el pack desde el cierre de audio del 25-12 y hasta v45 nadie la llamaba */
+  if (E.ant <= 0) { E.armado = false; const co = Math.min(COSTE, E.pts); $('reCoste').textContent = co > 0 ? T('coste').replace('{n}', co) : ''; setTimeout(() => { E.esc = 'reint'; panel('reint'); musApaga(true); }, 900); } }
+function recarga() { musApaga(false); SND.bien(); smp('piedra-puerta', .6); puntos(-Math.min(COSTE, E.pts)); E.ant = 3; antorchas(); panel(''); E.esc = 'prueba'; E.tPrueba = 0; arma(); }
+function agotado() { const P = PRUEBA[E.prueba]; if (P.alAgotar) { const z = P.zonas.find(q => q.id === P.alAgotar); aviso(T('porIzq'), 2400); habla('porIzq'); acierto(z); return; } aviso(T('tiempo'), 1200); habla('tiempo'); setTimeout(() => fallo(P.malAgotar), 500); }   /* v46 · los avisos de tiempo agotado también suenan (grabaciones «tiempo» y «porIzq») */
+function final() { cortaVozActual('sub_finsol'); cortaVozActual('sub_finjade'); mus('cierre', 2.5); amb('eclipse'); saltar(false);   /* v46 · la bendición final también termina con su vídeo (11,7/13,2 s sobre clips de 10 s): se desvanece al abrir el panel, no sigue sonando sobre los créditos */ E.esc = 'fin'; E.armado = false; const bonus = E.ant * 100; puntos(bonus); $('finPts').textContent = E.pts; $('finAnt').textContent = E.ant + ' / 3'; $('finRuta').textContent = T(RUTA[E.ruta] || 'rutaSol');
+  /* v36.0 · récord por ruta (puntos y tiempo) en este aparato, para rejugar */ { const KR = 'MSGAME_EKCHUAH_REC', ru = E.ruta === 'jade' ? 'jade' : 'sol', seg = E.tIni ? Math.round((performance.now() - E.tIni) / 1000) : 0, mm = v => Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0'); let R0 = {}; try { R0 = JSON.parse(localStorage.getItem(KR) || '{}') || {}; } catch (e) {} const r = R0[ru], nuevo = !r || E.pts > r.p || (E.pts === r.p && seg && seg < r.t); if (nuevo) { R0[ru] = { p: E.pts, t: seg }; try { localStorage.setItem(KR, JSON.stringify(R0)); } catch (e) {} } const q = R0[ru], el = $('finRec') || (() => { const d = document.createElement('p'); d.id = 'finRec'; d.className = 'finRec'; const dl = $('finRuta').closest('.res'); dl.parentNode.insertBefore(d, dl.nextSibling); return d; })(); el.textContent = T(nuevo ? 'nuevoRec' : 'record').replace('{p}', q.p).replace('{t}', mm(q.t)); el.classList.toggle('nuevo', nuevo); }
+  E.best = Math.max(E.best, E.pts); $('finTit').textContent = T(E.ruta === 'jade' ? 'rangoJade' : 'rangoSol');   /* v18.40 · el rango lo da la ruta (antes, cuatro títulos según los puntos) */ panel('fin'); SND.bien(); try { MSCRED.ficha(LG, { titulo: 'EK CHUAH', puntos: E.pts, color: '#ffe08a', color2: '#f3e7c4', ancho: 20, refs: { es: ['La mitología maya', 'Ek Chuah, dios del cacao y de los mercaderes', 'Las ciudades mayas de la selva'], en: ['Maya mythology', 'Ek Chuah, god of cacao and merchants', 'The Maya cities of the jungle'], ca: ['La mitologia maia', 'Ek Chuah, déu del cacau i dels mercaders', 'Les ciutats maies de la selva'] }, ilus: ['mediaservi'], musica: ['«The Jungle Citadel» · onecinematicstudio · Pixabay', '«Temple of the Sun» · onecinematicstudio · Pixabay', '«The Mistery of the Lost Ark» · luis_humanoide · Pixabay', '«Cinematic Intro» · arctsound · Pixabay', '«Suspense Thriller» · nricardoaudiovisual · Pixabay', '«Ancient Civ» · The Mountain · Pixabay', '«Ancient Mongolian Epic Soundtrack 02» · VJ Galaxy · Pixabay', '«Fire Chant» · OneDaneira · Pixabay', '«Mistic» · Elenatelion · Pixabay', '«Magical Ritual Shaman Amazonian Indians» · Denis Pavlov Music · Pixabay'], fx: ['sergequadrado · fronbondi_skegs · freesound_community · Pixabay', 'emycutiepants · Pixabay'] }); } catch (e) {}   /* v23.6 · títulos de crédito finales */ manda({ t: 'pts', v: E.pts }); }
+function otraVez() { SND.boton(); E.tIni = performance.now(); E.best = Math.max(E.best, E.pts); E.pts = 0; E.ruta = ''; puntos(0); E.ant = 3; antorchas(); panel(''); prueba('alux'); }
+$('empezar').addEventListener('click', e => { e.stopPropagation(); ac(); SND.boton(); intro(); });
+document.querySelectorAll('.card').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); conGuia(b.dataset.g); }));
+$('recarga').addEventListener('click', e => { e.stopPropagation(); recarga(); });
+$('otra').addEventListener('click', e => { e.stopPropagation(); otraVez(); });
+$('terminar').addEventListener('click', e => { e.stopPropagation(); SND.boton(); musPara(1); ambPara(1); if (EMB) manda({ t: 'fin', v: Math.max(E.pts, E.best) }); else inicio(); });
+$('full').addEventListener('click', e => { e.stopPropagation(); try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (er) {} });
+
+/* ---------- el cetro, el rayo y las partículas ---------- */
+const CET = new Image(); CET.src = '../juegos/ekchuah/cetro.webp';
+let W = 0, H = 0, DPR = 1, temblor = 0; const PTR = { x: .62, y: .45 }, RAY = [], PAR = [];
+function mide() { const r = st.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); marcosCal(); }
+addEventListener('resize', mide);
+function cetro() { const px = W * .92, py = H * 1.04, L = H * .5, a = Math.max(-1.25, Math.min(.35, Math.atan2(PTR.x * W - px, -(PTR.y * H - py)))); return { px, py, L, a, tx: px + Math.sin(a) * L * .96, ty: py - Math.cos(a) * L * .96 }; }
+function enZona(z, u, v) { const r = z.r; return u * 100 >= r[0] && u * 100 <= r[2] && v * 100 >= r[1] && v * 100 <= r[3]; }
+function estallido(z, col, n) { const cx = (z.r[0] + z.r[2]) / 200 * W, cy = (z.r[1] + z.r[3]) / 200 * H; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = (.2 + Math.random()) * H * .5; PAR.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, d: .7 + Math.random() * .8, c: Math.random() < .5 ? col : '#fff8d8', r: 1.5 + Math.random() * 3.5 }); } }
+function dispara(u, v) { if (E.esc === 'ini' || E.esc === 'guias' || E.esc === 'fin' || E.esc === 'reint' || E.pausa) return;   /* v45 · en la elección de guía tampoco se dispara: se toca sobre un guía */ ac(); PTR.x = u; PTR.y = v; const c = cetro(); RAY.push({ x0: c.tx, y0: c.ty, x1: u * W, y1: v * H, t: 0 }); SND.tiro();
+  for (let i = 0; i < 18; i++) { const a = Math.random() * 6.283, s = Math.random() * H * .25; PAR.push({ x: u * W, y: v * H, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, d: .4 + Math.random() * .4, c: Math.random() < .6 ? '#ffd23f' : '#fff', r: 1 + Math.random() * 2.5 }); }
+  if (E.esc !== 'prueba' || !E.armado || E.bloq > 0) return; const P = PRUEBA[E.prueba]; let z = P.zonas.find(q => enZona(q, u, v));
+  if (P.mec === 'ruta' && E.mec && E.mec.disco) { const zd = P.zonas.find(q => q.id === 'disco'); if (zd && enZona(zd, u, v)) z = zd; }   /* v44 · con el disco despierto, el disco real (solapado por venus/calendario) manda en la búsqueda de zona */
+  if (P.mec && mecDispara(P, z)) return;
+  if (z) { if (z.mal) fallo(z.mal); else acierto(z); } else if (P.malFuera) fallo(P.malFuera); }
+/* v24.0 · MODO DEMO: la consola pregunta aquí adónde apuntaría un buen jugador (0..1) y si toca disparar. En las pruebas apunta a la zona buena; fuera de ellas, pasa las pantallas (empezar, guía y saltar el vídeo tras unos segundos) */
+{ let tb = 0, tv = 0, era = ''; window.MSBOT = () => { const n = performance.now(); if (E.esc !== era) { era = E.esc; tv = n; }
+  if (E.esc === 'prueba') { const P = PRUEBA[E.prueba]; if (P && P.mec && E.mec) { const M = E.mec, listo = E.armado && !(E.bloq > 0) && n - tv > 1400; let z = null, f = 0;
+      if (M.fase === 'muestra') return { x: .5, y: .5, f: 0, cada: 900 };
+      if (M.tipo === 'pesos') { const falta = M.meta - M.acc, cand = P.zonas.filter(q => q.peso != null && q.peso <= falta).sort((a, b) => b.peso - a.peso)[0]; z = cand || P.zonas[0]; f = listo ? 1 : 0; }
+      else if (M.tipo === 'secuencia') { z = P.zonas[M.sec[M.idx]]; f = listo ? 1 : 0; }
+      else if (M.tipo === 'simon') { z = P.zonas.find(q => q.id === M.sec.slice(0, M.ronda)[M.idx]); f = listo ? 1 : 0; }
+      else if (M.tipo === 'destellos') { z = P.zonas[M.sec[M.idx]]; f = listo ? 1 : 0; }
+      else if (M.tipo === 'ritmo') { z = P.zonas.find(q => q.id === 'glifo'); f = listo && mecRitmoOk(n) ? 1 : 0; }
+      else if (M.tipo === 'glifos') { z = P.zonas[0]; f = listo && mecGlifoActual(n) === M.objetivo ? 1 : 0; }
+      else if (M.tipo === 'ruta') { z = M.disco ? P.zonas.find(q => q.id === 'disco') : P.zonas.find(q => q.id === M.orden[M.idx]); f = listo ? 1 : 0; }
+      else if (M.tipo === 'compuertas') { z = P.zonas.find(q => q.id === 'sol'); f = listo && mecPuertaAbierta(n) ? 1 : 0; }
+      if (z) return { x: (z.r[0] + z.r[2]) / 200, y: (z.r[1] + z.r[3]) / 200, f: f, cada: 900 }; }
+    const z = P && P.zonas.find(q => !q.mal); if (z) return { x: (z.r[0] + z.r[2]) / 200, y: (z.r[1] + z.r[3]) / 200, f: E.armado && !(E.bloq > 0) && n - tv > 1400 ? 1 : 0, cada: 900 }; }
+  if (n - tb > 1800) { const vis = b => b && b.offsetParent, b = [$('empezar'), document.querySelector('button.card[data-g]')].find(vis) || (n - tv > 6000 && $('saltar').classList.contains('on') ? $('saltar') : null); if (b) { tb = n; try { b.click(); } catch (e) {} } }   /* v45 · la demo pulsa COMENZAR, ve la intro (o la salta a los 6 s) y toca un guía en la escena */
+  return { x: .5 + .2 * Math.sin(n / 1300), y: .55 + .1 * Math.sin(n / 900), f: 0 }; }; }
+/* un toque en un botón lo pulsa; en el resto de la pantalla, dispara el cetro */
+function toque(cx, cy, btn) { const r = st.getBoundingClientRect(), u = (cx - r.left) / r.width, v = (cy - r.top) / r.height; if (btn) { const b = document.elementFromPoint(cx, cy); const bt = b && b.closest ? b.closest('button') : null; if (bt && bt.offsetParent) { bt.click(); return; } } if (u < 0 || u > 1 || v < 0 || v > 1) return; dispara(u, v); }
+st.addEventListener('pointermove', e => { const r = st.getBoundingClientRect(); PTR.x = (e.clientX - r.left) / r.width; PTR.y = (e.clientY - r.top) / r.height; });
+st.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('button')) return; toque(e.clientX, e.clientY, false); });
+addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !EMB) { pausa(!E.pausa); return; } if ((e.key === 'm' || e.key === 'M') && E.esc !== 'ini') { mudo(!MUDOL); return; } if (E.pausa && !EMB && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pausa(false); return; } if (e.key === 'd' || e.key === 'D') { document.body.classList.toggle('cal'); marcosCal(); } else if ((e.key === 'Enter' || e.key === ' ') && E.esc === 'prueba') { e.preventDefault(); dispara(PTR.x, PTR.y); } else if ((e.key === 'Enter' || e.key === ' ') && (!document.activeElement || document.activeElement === document.body)) { e.preventDefault(); const sl = document.getElementById('saltar'); if (sl && sl.classList.contains('on') && sl.offsetParent) { sl.click(); return; } const bs = [...document.querySelectorAll('button')].filter(b => b.offsetParent && !b.classList.contains('peq') && !b.closest('.esq')); if (bs.length) bs[0].click(); }   /* v28.3 · Intro también salta el vídeo */ else if (/^Arrow/.test(e.key)) { e.preventDefault(); const k = .035; if (e.key === 'ArrowLeft') PTR.x = Math.max(.02, PTR.x - k); if (e.key === 'ArrowRight') PTR.x = Math.min(.98, PTR.x + k); if (e.key === 'ArrowUp') PTR.y = Math.max(.04, PTR.y - k); if (e.key === 'ArrowDown') PTR.y = Math.min(.96, PTR.y + k); } });   /* v27.8 · teclado y mando de la tele: en las pruebas las flechas mueven el puntero e Intro dispara; en las pantallas de menú, Intro pulsa el botón principal (Tab elige otro) */
+/* el mando del móvil (MSGAME): mueve el punto de mira y dispara */
+let padD = false; addEventListener('message', e => { const m = e.data; if (!m || typeof m !== 'object' || e.source !== parent || e.origin !== location.origin) return; const r = st.getBoundingClientRect();
+  if (m.t === 'pad') { PTR.x = m.x; PTR.y = m.y; if (m.d && !padD) toque(r.left + m.x * r.width, r.top + m.y * r.height, true); padD = !!m.d; }
+  else if (m.t === 'fire') toque(r.left + PTR.x * r.width, r.top + PTR.y * r.height, true);
+  else if (m.t === 'pausa') { if (!!m.v !== E.pausa) pausa(!!m.v); }
+  else if (m.t === 'jug') { E.jug = { n: String(m.n || '').slice(0, 14), c: /^#[0-9a-f]{3,8}$/i.test(m.c || '') ? m.c : '', v: Array.isArray(m.v) ? m.v : [] }; relevo(); } });
+function pausa(v, propia) { E.pausa = v; if (AC) { if (E.pausa) AC.suspend(); else AC.resume(); } if (actual) { if (E.pausa) actual.pause(); else if (actual.dataset.want) actual.play().catch(() => {}); } try { if (E.pausa) speechSynthesis.pause(); else speechSynthesis.resume(); } catch (e) {} document.body.classList.toggle('pausado', E.pausa); $('bPausa').classList.toggle('sel', E.pausa); if (propia) manda({ t: 'pausa', v: E.pausa }); }   /* v31.2 · también con su botón; la pausa del juego pausa la sala (y la de la sala, el juego) */
+function mudo(v) { MUDOL = v; try { localStorage.setItem('EK_MUDO', v ? '1' : '0'); } catch (e) {} $('bMudo').classList.toggle('off', v); $('mOn').style.display = v ? 'none' : ''; $('mOff').style.display = v ? '' : 'none'; if (MUS.g && AC) MUS.g.gain.setTargetAtTime(v || MUDO() ? 0 : MUS.vol, AC.currentTime, .1); Object.values(POOL).forEach(q => { q.muted = MUDO(); }); if (v) try { speechSynthesis.cancel(); } catch (e) {} }
+$('bPausa').addEventListener('click', e => { e.stopPropagation(); pausa(!E.pausa, true); });
+$('bMudo').addEventListener('click', e => { e.stopPropagation(); mudo(!MUDOL); });
+$('giraSigue').addEventListener('click', e => { e.stopPropagation(); document.body.classList.add('vertical'); });   /* v28.1 · la pausa, también con la tecla P cuando se juega suelto */
+/* modo calibración (tecla D): las zonas de disparo con sus coordenadas en % */
+function marcosCal() { document.querySelectorAll('.cal').forEach(n => n.remove()); if (!document.body.classList.contains('cal') || !E.prueba) return; PRUEBA[E.prueba].zonas.forEach(z => { const d = document.createElement('div'); d.className = 'cal'; d.style.left = z.r[0] + '%'; d.style.top = z.r[1] + '%'; d.style.width = (z.r[2] - z.r[0]) + '%'; d.style.height = (z.r[3] - z.r[1]) + '%'; d.textContent = E.prueba + '.' + z.id + ' [' + z.r.join(', ') + ']'; st.appendChild(d); }); }
+
+/* ---------- bucle ---------- */
+let t0 = performance.now();
+function tick(now) { const dt = Math.min(.05, (now - t0) / 1000); t0 = now; if (!W) mide(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, W, H);
+  if (!E.pausa) { E.bloq = Math.max(0, E.bloq - dt); temblor = Math.max(0, temblor - dt);
+    if (E.esc === 'prueba' && E.armado && E.congelado) { if (!(E.mec && E.mec.fase === 'muestra')) { E.tPrueba += dt; if (E.tPrueba >= E.tMax) { E.tPrueba = 0; agotado(); } } } }
+  st.style.transform = 'translate(-50%,-50%)' + (temblor > 0 ? ' translate(' + ((Math.random() - .5) * 14 * temblor) + 'px,' + ((Math.random() - .5) * 10 * temblor) + 'px)' : '');
+  const jugando = E.esc === 'prueba' || (E.esc === 'video' && $('hud').classList.contains('on'));
+  /* zonas armadas: un brillo suave que invita a disparar */
+  if (E.esc === 'prueba' && E.armado) { const P = PRUEBA[E.prueba]; P.zonas.forEach(z => { if (z.mal) return; const cx = (z.r[0] + z.r[2]) / 200 * W, cy = (z.r[1] + z.r[3]) / 200 * H, rr = Math.max((z.r[2] - z.r[0]) * W, (z.r[3] - z.r[1]) * H) / 200, k = .5 + .5 * Math.sin(now / 260); const g = x.createRadialGradient(cx, cy, rr * .2, cx, cy, rr * 1.1); g.addColorStop(0, 'rgba(255,240,180,' + (.1 + k * .12) + ')'); g.addColorStop(1, 'rgba(255,240,180,0)'); x.fillStyle = g; x.fillRect(cx - rr * 1.2, cy - rr * 1.2, rr * 2.4, rr * 2.4); });
+    if (E.congelado) { const f = 1 - E.tPrueba / E.tMax, bw = W * .4, bx = W * .3, by = H * .045, bh = H * .016; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(bx - 3, by - 3, bw + 6, bh + 6); const gg = x.createLinearGradient(bx, 0, bx + bw, 0); gg.addColorStop(0, '#ff7a1f'); gg.addColorStop(1, '#ffe08a'); x.fillStyle = f < .3 ? '#ff4a3a' : gg; x.fillRect(bx, by, bw * Math.max(0, f), bh); } }
+  /* rayos */
+  for (let i = RAY.length - 1; i >= 0; i--) { const r = RAY[i]; r.t += dt; const a = 1 - r.t / .35; if (a <= 0) { RAY.splice(i, 1); continue; } x.save(); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.strokeStyle = 'rgba(255,190,40,' + a * .6 + ')'; x.lineWidth = H * .03 * a; x.shadowColor = '#ffb020'; x.shadowBlur = 30; x.beginPath(); x.moveTo(r.x0, r.y0); x.lineTo(r.x1, r.y1); x.stroke(); x.strokeStyle = 'rgba(255,255,230,' + a + ')'; x.lineWidth = H * .009 * a; x.stroke(); x.restore(); }
+  /* partículas */
+  x.save(); x.globalCompositeOperation = 'lighter'; for (let i = PAR.length - 1; i >= 0; i--) { const p = PAR[i]; p.t += dt; if (p.t > p.d) { PAR.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += H * .3 * dt; p.vx *= .97; p.vy *= .97; x.globalAlpha = 1 - p.t / p.d; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.r * (H / 720), 0, 6.283); x.fill(); } x.restore();
+  /* el cetro, abajo a la derecha, mirando al punto de mira */
+  if (jugando && CET.complete && CET.naturalWidth) { const c = cetro(), h = c.L, w = h * CET.naturalWidth / CET.naturalHeight; x.save(); x.translate(c.px, c.py); x.rotate(c.a); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 18; x.drawImage(CET, -w / 2, -h, w, h); x.restore();
+    const gl = x.createRadialGradient(c.tx, c.ty, 1, c.tx, c.ty, H * .07); gl.addColorStop(0, 'rgba(255,230,150,.75)'); gl.addColorStop(1, 'rgba(255,200,60,0)'); x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = gl; x.fillRect(c.tx - H * .08, c.ty - H * .08, H * .16, H * .16); x.restore();
+    /* punto de mira */ const mx = PTR.x * W, my = PTR.y * H, R = H * .03; x.save(); x.strokeStyle = 'rgba(255,230,150,.9)'; x.lineWidth = 2; x.shadowColor = '#ffb020'; x.shadowBlur = 10; x.beginPath(); x.arc(mx, my, R, 0, 6.283); x.moveTo(mx - R * 1.5, my); x.lineTo(mx - R * .5, my); x.moveTo(mx + R * .5, my); x.lineTo(mx + R * 1.5, my); x.moveTo(mx, my - R * 1.5); x.lineTo(mx, my - R * .5); x.moveTo(mx, my + R * .5); x.lineTo(mx, my + R * 1.5); x.stroke(); x.restore(); }
+  if (E.esc === 'prueba' && E.armado && !E.pausa) mecDibuja(now);
+  subs(); instruccion(); $('ctl').classList.toggle('on', E.esc === 'prueba' || E.esc === 'video' || E.esc === 'reint');
+  requestAnimationFrame(tick); }
+document.body.appendChild($('subs'));   /* fuera del escenario: de pie se coloca bajo el vídeo */
+if (EMB) document.querySelector('#ini .esq').style.display = 'none';   /* v31.2 · dentro de la consola, el idioma lo pone la consola: portada sin botones de más */
+idioma(JI.UL); nivel(); mudo(MUDOL); JI.pide(Object.values(TX[LG] || {}).concat(...Object.values(SUBS).map(v => v.map(q => q[LG])))); antorchas(); inicio(); mide(); requestAnimationFrame(tick);
+if (/[?&]prueba=(\w+)/.test(location.search)) { const k = location.search.match(/[?&]prueba=(\w+)/)[1]; conGuia('chica'); setTimeout(() => { saltar(false); E.ant = 3; antorchas(); $('hud').classList.add('on'); prueba(k); }, 50); }   /* para probar una prueba suelta: ?prueba=jade */
+window.EK = E;
+</script>
+</body>
+</html>
