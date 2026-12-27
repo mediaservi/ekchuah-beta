@@ -1,0 +1,257 @@
+{
+ "titulo": "WILD WATERS",
+ "vol": 0.8,
+ "manual": "tiempos de fuentes/onride-wildwaters/musica.py (monta.py no lo pisa)",
+ "durante": {
+  "lazo": [
+   55.5795,
+   105.581
+  ],
+  "f": "durante.m4a",
+  "dur": 105.581,
+  "t": "Wild Amazons",
+  "a": "Luminewave"
+ },
+ "tramos": [
+  {
+   "lazo": [
+    19.669,
+    73.7932
+   ],
+   "f": "aventura.m4a",
+   "dur": 73.7932,
+   "en": 130.2,
+   "t": "African Adventure",
+   "a": "Mickeyscat"
+  },
+  {
+   "lazo": [
+    0,
+    92.63
+   ],
+   "f": "pirata.m4a",
+   "dur": 92.63,
+   "en": 173,
+   "t": "Pirate",
+   "a": "Alex_Besss",
+   "o": "buzón FX"
+  }
+ ],
+ "outro": {
+  "f": "durante-outro.m4a",
+  "dur": 21.7939,
+  "t": "Wild Amazons",
+  "a": "Luminewave"
+ },
+ "amb": [
+  {
+   "lazo": [
+    0,
+    55.1534
+   ],
+   "f": "amb-selva.m4a",
+   "dur": 55.1534,
+   "desde": 0,
+   "hasta": 65.7,
+   "vol": 0.5
+  },
+  {
+   "lazo": [
+    0,
+    7.989
+   ],
+   "f": "amb-barca.m4a",
+   "dur": 7.989,
+   "desde": 20.4,
+   "hasta": 61.7,
+   "vol": 0.4
+  },
+  {
+   "lazo": [
+    0,
+    38.956
+   ],
+   "f": "amb-loros.m4a",
+   "dur": 38.956,
+   "desde": 26.9,
+   "hasta": 59.3,
+   "vol": 0.4
+  },
+  {
+   "lazo": [
+    0,
+    28.0
+   ],
+   "f": "amb-cadena.m4a",
+   "dur": 28.0,
+   "desde": 62.2,
+   "hasta": 87.3,
+   "vol": 0.45
+  },
+  {
+   "lazo": [
+    0,
+    29.5384
+   ],
+   "f": "amb-jungla.m4a",
+   "dur": 29.5384,
+   "desde": 84.3,
+   "hasta": 107.2,
+   "vol": 0.55
+  },
+  {
+   "lazo": [
+    0,
+    38.1205
+   ],
+   "f": "amb-cascada.m4a",
+   "dur": 38.1205,
+   "desde": 104.2,
+   "hasta": 139.2,
+   "vol": 0.8
+  },
+  {
+   "lazo": [
+    0,
+    7.989
+   ],
+   "f": "amb-barca.m4a",
+   "dur": 7.989,
+   "desde": 132.2,
+   "hasta": 211.1,
+   "vol": 0.4
+  },
+  {
+   "lazo": [
+    0,
+    55.5058
+   ],
+   "f": "amb-bosque.m4a",
+   "dur": 55.5058,
+   "desde": 214.1,
+   "hasta": -3,
+   "vol": 0.55
+  },
+  {
+   "lazo": [
+    0,
+    18.23
+   ],
+   "f": "amb-gotas.m4a",
+   "dur": 18.23,
+   "desde": 174,
+   "hasta": 212.1,
+   "vol": 0.7,
+   "o": "buzón FX"
+  }
+ ],
+ "fx": [
+  {
+   "f": "fx-loro-habla.m4a",
+   "dur": 5.2,
+   "en": 9.32,
+   "vol": 0.6,
+   "o": "la guacamaya del embarcadero habla al pasar la barca (tK(1,2) - 3,5 s; si cambia el tiempo de salida, ajustar aquí y en onride-wildwaters-escenas.js)"
+  },
+  {
+   "f": "../../fx/fx-salida.m4a",
+   "dur": 3.553,
+   "en": 2.2,
+   "vol": 0.5
+  },
+  {
+   "f": "fx-animales.m4a",
+   "dur": 42.7102,
+   "en": 23.4,
+   "vol": 0.45
+  },
+  {
+   "f": "fx-risa-pirata.m4a",
+   "dur": 2.83,
+   "en": 183.9,
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-risa-pirata.m4a",
+   "dur": 2.83,
+   "en": 197.4,
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "../../fx/fx-frenos.m4a",
+   "dur": 4.5,
+   "en": -5.5,
+   "vol": 0.5
+  },
+  {
+   "f": "../../fx/fx-llegada.m4a",
+   "dur": 6.873,
+   "en": -3,
+   "vol": 0.5
+  },
+  {
+   "f": "fx-gaviotas.m4a",
+   "dur": 3.85,
+   "en": 134,
+   "vol": 0.45,
+   "o": "gaviotas de la bahía (clip de CYBERTRIP); v53.75"
+  },
+  {
+   "f": "fx-gaviotas.m4a",
+   "dur": 3.85,
+   "en": 141,
+   "vol": 0.45,
+   "o": "gaviotas de la bahía (clip de CYBERTRIP); v53.75"
+  },
+  {
+   "f": "fx-gaviotas.m4a",
+   "dur": 3.85,
+   "en": 148,
+   "vol": 0.45,
+   "o": "gaviotas de la bahía (clip de CYBERTRIP); v53.75"
+  },
+  {
+   "f": "fx-gaviotas.m4a",
+   "dur": 3.85,
+   "en": 156,
+   "vol": 0.45,
+   "o": "gaviotas de la bahía (clip de CYBERTRIP); v53.75"
+  },
+  {
+   "f": "fx-gaviotas.m4a",
+   "dur": 3.85,
+   "en": 163,
+   "vol": 0.45,
+   "o": "gaviotas de la bahía (clip de CYBERTRIP); v53.75"
+  },
+  {
+   "f": "fx-subida.m4a",
+   "dur": 26.0,
+   "en": 62.0,
+   "vol": 0.5,
+   "o": "v53.75 · tensión creciente durante la subida por la cadena (cadena 61,7 s → cima 88,3 s)"
+  },
+  {
+   "f": "fx-bajada.m4a",
+   "dur": 8.0,
+   "en": 123.0,
+   "vol": 0.7,
+   "o": "v53.75 · vuelo y golpe de la gran caída: el estampido cae en el chapuzón (128,6 s)"
+  }
+ ],
+ "creditos": "Pixabay (licencia de contenido de Pixabay)",
+ "llegada": {
+  "lazo": [
+   55.5795,
+   105.581
+  ],
+  "f": "durante.m4a",
+  "dur": 105.581,
+  "t": "Wild Amazons",
+  "a": "Luminewave",
+  "inicio": 0,
+  "vol": 0.8
+ }
+}

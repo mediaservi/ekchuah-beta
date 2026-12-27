@@ -1,0 +1,412 @@
+{
+ "titulo": "MADMINE",
+ "vol": 1.0,
+ "intro": {
+  "t": "Trailer Cinematic Energetic",
+  "a": "Echoes of Lumen",
+  "f": "intro.m4a",
+  "dur": 38.5798
+ },
+ "durante": {
+  "lazo": [
+   4.64,
+   41.143
+  ],
+  "f": "durante.m4a",
+  "dur": 41.143,
+  "t": "Pursuit and Escape",
+  "a": "Luis Humanoide",
+  "pegado": false
+ },
+ "tramos": [
+  {
+   "lazo": [
+    28.0,
+    91.535
+   ],
+   "f": "caverna.m4a",
+   "dur": 91.535,
+   "en": "caverna",
+   "inicio": 19.5,
+   "t": "Temple of the Dark Side",
+   "a": "Luis Humanoide"
+  },
+  {
+   "lazo": [
+    4.64,
+    41.143
+   ],
+   "f": "durante.m4a",
+   "dur": 41.143,
+   "en": "salida",
+   "t": "Pursuit and Escape",
+   "a": "Luis Humanoide"
+  }
+ ],
+ "outro": {
+  "f": "durante-outro.m4a",
+  "dur": 7.736,
+  "t": "Pursuit and Escape",
+  "a": "Luis Humanoide"
+ },
+ "amb": [
+  {
+   "lazo": [
+    0,
+    18.0419
+   ],
+   "f": "amb-mina.m4a",
+   "dur": 18.0419,
+   "desde": "portal",
+   "hasta": "caverna+0.6",
+   "vol": 0.7
+  },
+  {
+   "lazo": [
+    0,
+    18.0419
+   ],
+   "f": "amb-mina.m4a",
+   "dur": 18.0419,
+   "desde": "tunel",
+   "hasta": "salida+1",
+   "vol": 0.6
+  },
+  {
+   "lazo": [
+    0,
+    6.093
+   ],
+   "f": "amb-gotas.m4a",
+   "dur": 6.093,
+   "desde": "portal",
+   "hasta": "caverna",
+   "vol": 0.6,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    22.593
+   ],
+   "f": "amb-cascada.m4a",
+   "dur": 22.593,
+   "desde": "caverna",
+   "hasta": "caverna.b",
+   "vol": 0.5,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    6.093
+   ],
+   "f": "amb-gotas.m4a",
+   "dur": 6.093,
+   "desde": "tunel",
+   "hasta": "ascensor",
+   "vol": 0.5,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    10.553
+   ],
+   "f": "amb-vapor.m4a",
+   "dur": 10.553,
+   "desde": "ascensor-6",
+   "hasta": "salida+1",
+   "vol": 0.4,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    28.0
+   ],
+   "f": "../../fx/amb-cadena.m4a",
+   "dur": 28.0,
+   "desde": "cadena-2",
+   "hasta": "cadena.b",
+   "vol": 0.9,
+   "o": "buzón FX",
+   "nota": "MM-64 (27-12): entra 2 s antes del enganche (la vagoneta al pie de la subida, el frame de Josep) para estar a pleno nivel al enganchar, porque el fundido de capa del motor dura 2 s; vol 0,9 y ducking de la música en onride-madmine.js (cadDuck) para que se oiga sobre la intro"
+  },
+  {
+   "lazo": [
+    0,
+    29.393
+   ],
+   "f": "amb-viento.m4a",
+   "dur": 29.393,
+   "desde": 0,
+   "hasta": "portal",
+   "vol": 0.4,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    28.0
+   ],
+   "f": "amb-hoguera.m4a",
+   "dur": 28.0,
+   "desde": 31,
+   "hasta": 42,
+   "vol": 0.6,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    40.0
+   ],
+   "f": "amb-caverna.m4a",
+   "dur": 40.0,
+   "desde": "caverna",
+   "hasta": "caverna.b",
+   "vol": 0.45,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    23.513
+   ],
+   "f": "amb-ascensor.m4a",
+   "dur": 23.513,
+   "desde": "ascensor",
+   "hasta": "ascensor.b",
+   "vol": 0.45,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    29.393
+   ],
+   "f": "amb-viento.m4a",
+   "dur": 29.393,
+   "desde": "salida",
+   "hasta": "llegada",
+   "vol": 0.35,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    27.9
+   ],
+   "f": "amb-banjo.m4a",
+   "dur": 27.9,
+   "desde": -3.5,
+   "hasta": "caverna",
+   "vol": 0.6,
+   "o": "buzón FX",
+   "nota": "banjo de la estación al llegar (sigue sonando mientras esperas)"
+  }
+ ],
+ "fx": [
+  {
+   "f": "fx-lobo.m4a",
+   "dur": 8.098,
+   "en": 2.5,
+   "vol": 0.55
+  },
+  {
+   "f": "fx-rocas.m4a",
+   "dur": 6.36,
+   "en": "derrumbe+2.7",
+   "vol": 0.6
+  },
+  {
+   "f": "fx-silbato.m4a",
+   "dur": 3.4,
+   "en": 1.5,
+   "vol": 0.5,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-gema.m4a",
+   "dur": 1.593,
+   "en": "gemas",
+   "vol": 0.6,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-pico.m4a",
+   "dur": 6.0,
+   "en": "gemas+1",
+   "vol": 0.9,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-gema.m4a",
+   "dur": 1.593,
+   "en": "gemas+3.2",
+   "vol": 0.5,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-gema.m4a",
+   "dur": 1.593,
+   "en": "gemas+6.5",
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-dinamita.m4a",
+   "dur": 15.073,
+   "en": "derrumbe+0.55",
+   "vol": 1.0,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-derrumbe.m4a",
+   "dur": 5.273,
+   "en": "derrumbe+1.2",
+   "vol": 0.85,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-silbato.m4a",
+   "dur": 3.4,
+   "en": "ascensor-0.3",
+   "vol": 0.7,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-buitre.m4a",
+   "dur": 1.233,
+   "en": "cadena+4",
+   "vol": 0.45,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-buitre.m4a",
+   "dur": 1.233,
+   "en": "vuelta+3",
+   "vol": 0.4,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-murcielagos.m4a",
+   "dur": 2.353,
+   "en": "portal+1.5",
+   "vol": 0.6,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-topos-4.m4a",
+   "dur": 1.193,
+   "en": "gemas+8",
+   "vol": 0.6,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-mecha.m4a",
+   "dur": 2.4,
+   "en": "derrumbe-1.7",
+   "vol": 0.9,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-roca.m4a",
+   "dur": 2.113,
+   "en": "derrumbe+2.2",
+   "vol": 0.7,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-roca.m4a",
+   "dur": 2.113,
+   "en": "derrumbe+3.9",
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-aterrizaje.m4a",
+   "dur": 2.6,
+   "en": "salto.b",
+   "vol": 0.85,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-topos-5.m4a",
+   "dur": 1.373,
+   "en": "salto.b+0.9",
+   "vol": 0.6,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-murcielagos.m4a",
+   "dur": 2.353,
+   "en": "pozo+2",
+   "vol": 0.5,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-criatura.m4a",
+   "dur": 4.033,
+   "en": "caverna+8",
+   "vol": 0.8,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-chirrido.m4a",
+   "dur": 4.1,
+   "en": "freno",
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-topos-1.m4a",
+   "dur": 1.353,
+   "en": "ascensor-0.1",
+   "vol": 0.6,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-topos-2.m4a",
+   "dur": 1.013,
+   "en": "vuelta+1.5",
+   "vol": 0.6,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-topos-3.m4a",
+   "dur": 3.013,
+   "en": "llegada+1",
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "../../fx/fx-frenos.m4a",
+   "dur": 4.5,
+   "en": -3.5,
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "../../fx/fx-llegada.m4a",
+   "dur": 6.873,
+   "en": -3,
+   "vol": 0.5,
+   "o": "buzón FX"
+  }
+ ],
+ "creditos": "Pixabay (licencia de contenido de Pixabay)",
+ "llegada": {
+  "lazo": [
+   4.64,
+   41.143
+  ],
+  "f": "durante.m4a",
+  "dur": 41.143,
+  "t": "Pursuit and Escape",
+  "a": "Luis Humanoide",
+  "inicio": 0,
+  "vol": 0.8
+ }
+}

@@ -1,0 +1,442 @@
+{
+ "titulo": "VULKAN",
+ "vol": 0.8,
+ "durante": {
+  "lazo": [
+   4,
+   60
+  ],
+  "f": "estacion.m4a",
+  "dur": 60.0,
+  "t": "Happy Island Music (Rhythms of the Tides)",
+  "a": "LP Studio"
+ },
+ "amb": [
+  {
+   "lazo": [
+    0,
+    47.5246
+   ],
+   "f": "amb-selva.m4a",
+   "dur": 47.5246,
+   "desde": 0,
+   "hasta": 38,
+   "vol": 1.1
+  },
+  {
+   "lazo": [
+    0,
+    26.2227
+   ],
+   "f": "amb-lava.m4a",
+   "dur": 26.2227,
+   "desde": 68,
+   "hasta": 147.5,
+   "vol": 1.0
+  },
+  {
+   "lazo": [
+    0,
+    31.5783
+   ],
+   "f": "amb-lava-cascada.m4a",
+   "dur": 31.5783,
+   "desde": 133,
+   "hasta": 147.5,
+   "vol": 0.7
+  },
+  {
+   "lazo": [
+    0,
+    47.5246
+   ],
+   "f": "amb-selva.m4a",
+   "dur": 47.5246,
+   "desde": 147,
+   "hasta": "freno",
+   "vol": 0.75
+  },
+  {
+   "lazo": [
+    0,
+    31.5783
+   ],
+   "f": "amb-lava-cascada.m4a",
+   "dur": 31.5783,
+   "desde": 150,
+   "hasta": 178,
+   "vol": 0.25
+  },
+  {
+   "lazo": [
+    0,
+    27.313
+   ],
+   "f": "amb-tambores.m4a",
+   "dur": 27.313,
+   "desde": 0,
+   "hasta": 22,
+   "vol": 0.38,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    67.173
+   ],
+   "f": "amb-pajaros.m4a",
+   "dur": 67.173,
+   "desde": 2,
+   "hasta": 24,
+   "vol": 0.85,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    7.5
+   ],
+   "f": "amb-erupcion.m4a",
+   "dur": 7.5,
+   "desde": 58,
+   "hasta": 66.6,
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    67.173
+   ],
+   "f": "amb-pajaros.m4a",
+   "dur": 67.173,
+   "desde": 150,
+   "hasta": 176,
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    74.993
+   ],
+   "f": "amb-olas.m4a",
+   "dur": 74.993,
+   "desde": 148,
+   "hasta": 194,
+   "vol": 0.4,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    74.993
+   ],
+   "f": "amb-olas.m4a",
+   "dur": 74.993,
+   "desde": 173,
+   "hasta": 192,
+   "vol": 0.25,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    22.713
+   ],
+   "f": "amb-ukelele.m4a",
+   "dur": 22.713,
+   "desde": 186,
+   "hasta": null,
+   "vol": 0.35,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    27.313
+   ],
+   "f": "amb-tambores.m4a",
+   "dur": 27.313,
+   "desde": 192,
+   "hasta": null,
+   "vol": 0.35,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    28.0
+   ],
+   "f": "amb-antorchas.m4a",
+   "dur": 28.0,
+   "desde": 0,
+   "hasta": 9,
+   "vol": 0.4,
+   "o": "buzón FX",
+   "pan": -0.85,
+   "lp": 1800
+  },
+  {
+   "lazo": [
+    0,
+    28.0
+   ],
+   "f": "amb-antorchas.m4a",
+   "dur": 28.0,
+   "desde": -10,
+   "hasta": null,
+   "vol": 0.4,
+   "o": "buzón FX",
+   "pan": -0.85,
+   "lp": 1800
+  },
+  {
+   "lazo": [
+    0,
+    23.5
+   ],
+   "f": "amb-cascada.m4a",
+   "dur": 23.5,
+   "desde": 25,
+   "hasta": 34,
+   "vol": 0.42,
+   "o": "Josep 14-12 (nickype · waterfall-in-the-mountains)"
+  },
+  {
+   "lazo": [
+    0,
+    42.0
+   ],
+   "f": "amb-jungla.m4a",
+   "dur": 42.0,
+   "desde": 34,
+   "hasta": 66.6,
+   "vol": 0.55,
+   "o": "Josep 14-12 (freesound_community · jungle-mystic-ambient)"
+  }
+ ],
+ "creditos": "Pixabay (licencia de contenido de Pixabay)",
+ "fx": [
+  {
+   "f": "fx-vapor.m4a",
+   "dur": 4.5,
+   "en": 89.4,
+   "vol": 0.9,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-vapor.m4a",
+   "dur": 4.5,
+   "en": 96.2,
+   "vol": 0.9,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-vapor.m4a",
+   "dur": 4.5,
+   "en": 101.0,
+   "vol": 0.9,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-madera-rota.m4a",
+   "dur": 7.0,
+   "en": "salto-2",
+   "vol": 1.0,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-derrumbe.m4a",
+   "dur": 4.26,
+   "en": "derrumbe",
+   "vol": 0.85,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-rail-enganche.m4a",
+   "dur": 2.6,
+   "en": "descarrila.b",
+   "vol": 0.8,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-expl-a.m4a",
+   "dur": 2.904,
+   "en": "explosion",
+   "vol": 0.8,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-expl-b.m4a",
+   "dur": 15.072,
+   "en": "lanza+0.4",
+   "vol": 0.75,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-chirrido.m4a",
+   "dur": 4.1,
+   "en": "freno",
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-explosion.m4a",
+   "dur": 2.913,
+   "en": -7,
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-erupcion.m4a",
+   "dur": 15.073,
+   "en": -6.8,
+   "vol": 0.45,
+   "o": "buzón FX"
+  },
+  {
+   "f": "../../fx/fx-frenos.m4a",
+   "dur": 4.5,
+   "en": -3.5,
+   "vol": 0.55,
+   "o": "buzón FX"
+  },
+  {
+   "f": "../../fx/fx-llegada.m4a",
+   "dur": 6.873,
+   "en": -3,
+   "vol": 0.5,
+   "o": "buzón FX"
+  },
+  {
+   "f": "fx-expl-c.m4a",
+   "dur": 12.288,
+   "en": "lanza+1.2",
+   "vol": 0.5
+  },
+  {
+   "f": "fx-drum-a.m4a",
+   "dur": 1.75,
+   "en": 29.15,
+   "vol": 0.65
+  },
+  {
+   "f": "fx-drum-c.m4a",
+   "dur": 1.64,
+   "en": 65.35,
+   "vol": 0.65
+  },
+  {
+   "f": "fx-drum-a.m4a",
+   "dur": 1.75,
+   "en": 146.35,
+   "vol": 0.65
+  },
+  {
+   "f": "fx-drum-b.m4a",
+   "dur": 1.25,
+   "en": 186.85,
+   "vol": 0.65
+  },
+  {
+   "f": "fx-clac.m4a",
+   "dur": 0.164,
+   "en": "salto",
+   "vol": 1.0
+  },
+  {
+   "f": "fx-rail-enganche.m4a",
+   "dur": 2.6,
+   "en": "salto.b+0.02",
+   "vol": 0.9
+  },
+  {
+   "f": "fx-clac.m4a",
+   "dur": 0.164,
+   "en": "salto.b",
+   "vol": 1.0
+  },
+  {
+   "f": "fx-clac.m4a",
+   "dur": 0.164,
+   "en": "salto.b+0.14",
+   "vol": 0.9
+  },
+  {
+   "f": "fx-clac.m4a",
+   "dur": 0.164,
+   "en": "salto.b+0.5",
+   "vol": 0.7
+  },
+  {
+   "f": "fx-chirrido.m4a",
+   "dur": 4.1,
+   "en": "descarrila",
+   "vol": 0.6
+  },
+  {
+   "f": "fx-erupcion.m4a",
+   "dur": 15.073,
+   "en": "lanza.b",
+   "vol": 0.6
+  },
+  {
+   "f": "fx-eco-puerta.m4a",
+   "dur": 3.6,
+   "en": 66.0,
+   "vol": 1.0,
+   "o": "derivado del FX de jungla de Josep: último eco al cruzar la puerta de la cueva"
+  }
+ ],
+ "tramos": [
+  {
+   "lazo": [
+    13.78,
+    62.0409
+   ],
+   "f": "durante.m4a",
+   "dur": 62.0409,
+   "t": "Happy Hawaii Hip Hop",
+   "a": "VJGalaxy",
+   "en": 30,
+   "inicio": 13.78
+  },
+  {
+   "lazo": [
+    0,
+    50.0
+   ],
+   "f": "cueva.m4a",
+   "dur": 54.0,
+   "en": 65.5,
+   "inicio": 0,
+   "t": "Dark Ambient Background Music",
+   "a": "cintermon"
+  },
+  {
+   "lazo": [
+    4,
+    64
+   ],
+   "f": "salida.m4a",
+   "dur": 64.0,
+   "en": 147.2,
+   "inicio": 9,
+   "t": "Hawaiian Ska",
+   "a": "hetyati"
+  },
+  {
+   "lazo": [
+    4,
+    60
+   ],
+   "f": "estacion.m4a",
+   "dur": 60.0,
+   "en": 187,
+   "inicio": 0,
+   "t": "Happy Island Music (Rhythms of the Tides)",
+   "a": "LP Studio"
+  }
+ ]
+}

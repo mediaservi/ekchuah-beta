@@ -1,0 +1,297 @@
+{
+ "titulo": "CYBERTRIP",
+ "vol": 0.8,
+ "intro": {
+  "t": "Abstract Powerful Intro",
+  "a": "SoulProdMusic",
+  "f": "intro.m4a",
+  "dur": 21.1376
+ },
+ "durante": {
+  "lazo": [
+   15.1319,
+   66.5571
+  ],
+  "f": "durante.m4a",
+  "dur": 66.5571,
+  "t": "Synth Runner",
+  "a": "Dimmysad",
+  "pegado": false
+ },
+ "outro": {
+  "f": "durante-outro.m4a",
+  "dur": 9.9645,
+  "t": "Synth Runner",
+  "a": "Dimmysad"
+ },
+ "fx": [
+  {
+   "f": "fx-noticia.m4a",
+   "dur": 10.392,
+   "en": 4.2,
+   "vol": 0.45,
+   "nota": "megafonía de la terminal"
+  },
+  {
+   "f": "fx-carga.m4a",
+   "dur": 4.388,
+   "en": 11.4,
+   "vol": 0.6,
+   "o": "buzón FX",
+   "nota": "carga del tubo de lanzamiento (sale en 15,6)"
+  },
+  {
+   "f": "fx-whoosh.m4a",
+   "dur": 1.757,
+   "en": 15.6,
+   "vol": 0.7,
+   "o": "buzón FX",
+   "nota": "lanzamiento"
+  },
+  {
+   "f": "fx-ooh.m4a",
+   "dur": 1.916,
+   "en": 39.0,
+   "vol": 0.5,
+   "nota": "entras en el club"
+  },
+  {
+   "f": "fx-laserzap.m4a",
+   "dur": 1.51,
+   "o": "buzón FX",
+   "en": 40.8,
+   "vol": 0.3,
+   "nota": "láseres del club"
+  },
+  {
+   "f": "fx-pop.m4a",
+   "dur": 0.104,
+   "en": 42.2,
+   "vol": 0.4,
+   "nota": "confeti"
+  },
+  {
+   "f": "fx-laserzap.m4a",
+   "dur": 1.51,
+   "o": "buzón FX",
+   "en": 44.0,
+   "vol": 0.3
+  },
+  {
+   "f": "fx-pop.m4a",
+   "dur": 0.104,
+   "en": 45.2,
+   "vol": 0.4
+  },
+  {
+   "f": "fx-carga.m4a",
+   "dur": 4.388,
+   "en": 44.8,
+   "vol": 0.45,
+   "o": "buzón FX",
+   "nota": "carga del segundo lanzamiento (sale del club en 53,5)"
+  },
+  {
+   "f": "fx-whoosh.m4a",
+   "dur": 1.757,
+   "en": 49.0,
+   "vol": 0.7,
+   "o": "buzón FX",
+   "nota": "segundo lanzamiento"
+  },
+  {
+   "f": "fx-whoosh.m4a",
+   "dur": 1.757,
+   "en": 72.7,
+   "vol": 0.45,
+   "o": "buzón FX",
+   "nota": "entra en el megabloque"
+  },
+  {
+   "f": "fx-portal.m4a",
+   "dur": 1.97,
+   "en": 102.5,
+   "vol": 0.6,
+   "nota": "entra en el portal"
+  },
+  {
+   "f": "fx-whoosh.m4a",
+   "dur": 1.757,
+   "en": 108.1,
+   "vol": 0.7,
+   "o": "buzón FX",
+   "nota": "sale del ciberespacio"
+  },
+  {
+   "f": "fx-chapuzon.m4a",
+   "dur": 0.65,
+   "en": 112.3,
+   "vol": 0.5,
+   "nota": "salta un tiburón"
+  },
+  {
+   "f": "fx-chapuzon.m4a",
+   "dur": 0.65,
+   "en": 114.4,
+   "vol": 0.5,
+   "nota": "salta un tiburón"
+  },
+  {
+   "f": "fx-chapuzon.m4a",
+   "dur": 0.65,
+   "en": 116.8,
+   "vol": 0.5,
+   "nota": "salta un tiburón"
+  },
+  {
+   "f": "fx-chapuzon.m4a",
+   "dur": 0.65,
+   "en": 118.9,
+   "vol": 0.5,
+   "nota": "salta un tiburón"
+  },
+  {
+   "f": "../../fx/fx-frenos.m4a",
+   "dur": 4.5,
+   "en": 156.1,
+   "vol": 0.4,
+   "o": "buzón FX"
+  },
+  {
+   "f": "../../fx/fx-llegada.m4a",
+   "dur": 6.873,
+   "en": -4,
+   "vol": 0.5,
+   "o": "buzón FX"
+  }
+ ],
+ "creditos": "Pixabay (licencia de contenido de Pixabay)",
+ "amb": [
+  {
+   "lazo": [
+    0,
+    28.57
+   ],
+   "f": "amb-club.m4a",
+   "dur": 28.57,
+   "desde": 38.2,
+   "hasta": 49.6,
+   "vol": 0.75,
+   "o": "buzón FX",
+   "nota": "el club (Buzón FX)"
+  },
+  {
+   "lazo": [
+    0,
+    10.5
+   ],
+   "f": "amb-gentio.m4a",
+   "dur": 10.5,
+   "desde": 53.2,
+   "hasta": 73.0,
+   "vol": 0.26,
+   "nota": "plaza"
+  },
+  {
+   "lazo": [
+    0,
+    28.0
+   ],
+   "f": "amb-recreativo.m4a",
+   "dur": 28.0,
+   "desde": 73.6,
+   "hasta": 80.4,
+   "vol": 0.7,
+   "o": "buzón FX",
+   "nota": "recreativos del megabloque"
+  },
+  {
+   "lazo": [
+    0,
+    39.15
+   ],
+   "f": "amb-cocina.m4a",
+   "dur": 39.15,
+   "desde": 77.2,
+   "hasta": 86.0,
+   "vol": 0.65,
+   "o": "buzón FX",
+   "nota": "casa de comidas del mercado"
+  },
+  {
+   "lazo": [
+    0,
+    57.0
+   ],
+   "f": "amb-ciudad.m4a",
+   "dur": 57.0,
+   "desde": 15.6,
+   "hasta": 38.6,
+   "vol": 0.5,
+   "o": "buzón FX",
+   "nota": "ciudad de noche"
+  },
+  {
+   "lazo": [
+    0,
+    57.0
+   ],
+   "f": "amb-ciudad.m4a",
+   "dur": 57.0,
+   "desde": 49.6,
+   "hasta": 102.5,
+   "vol": 0.45,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    57.0
+   ],
+   "f": "amb-ciudad.m4a",
+   "dur": 57.0,
+   "desde": 108.5,
+   "hasta": 156.6,
+   "vol": 0.5,
+   "o": "buzón FX"
+  },
+  {
+   "lazo": [
+    0,
+    7.05
+   ],
+   "f": "amb-neon.m4a",
+   "dur": 7.05,
+   "desde": 21.4,
+   "hasta": 38.2,
+   "vol": 0.4,
+   "o": "buzón FX",
+   "nota": "zumbido de neón en la avenida"
+  },
+  {
+   "lazo": [
+    0,
+    7.05
+   ],
+   "f": "amb-neon.m4a",
+   "dur": 7.05,
+   "desde": 50.6,
+   "hasta": 73.0,
+   "vol": 0.35,
+   "o": "buzón FX"
+  }
+ ],
+ "manual": true,
+ "llegada": {
+  "lazo": [
+   15.1319,
+   66.5571
+  ],
+  "f": "durante.m4a",
+  "dur": 66.5571,
+  "t": "Synth Runner",
+  "a": "Dimmysad",
+  "inicio": 0,
+  "vol": 0.8
+ }
+}
